@@ -1,0 +1,8 @@
+.npm-cache
+.env*
+.next
+.vercel
+node_modules
+*.tsbuildinfo
+ARKAPLAN-ONIZLEME
+ARKAPLAN-URETIM

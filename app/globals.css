@@ -1,0 +1,110 @@
+/* 1. KISIM: EN ÜSTE GOOGLE FONTS IMPORT GELDİ */
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;500;600;700;800&display=swap');
+
+/* 2. KISIM: TAILWIND IMPORT */
+@import "tailwindcss";
+
+:root {
+  --background: #030308;
+  --foreground: #ededed;
+
+  /* ION CHERENKOV MARKA RENK PALETİ */
+  --color-cherenkov-100: #34dcff;
+  --color-cherenkov-200: #00beff;
+  --color-cherenkov-300: #01a0e7;
+  --color-cherenkov-400: #008cd2;
+  --color-cherenkov-500: #0171c2;
+
+  /* MARKA TİPOGRAFİ DEĞİŞKENLERİ */
+  --font-bebas: 'Bebas Neue', sans-serif;
+  --font-montserrat: 'Montserrat', sans-serif;
+  --font-helvetica: Helvetica, Arial, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  /* Gövde Yazıları (Görsel 5): Helvetica */
+  font-family: var(--font-helvetica);
+  overflow-x: hidden;
+}
+
+/* =================================================================== */
+/* GÖRSELLERDEKİ MARKA HİYERARŞİSİNE GÖRE YAZI TİPLERİ VE BOYUTLARI  */
+/* =================================================================== */
+
+/* 1. ANA BAŞLIKLAR (Görsel 1): Bebas Neue - Bold / 42pt */
+h1, .font-main-title {
+  font-family: var(--font-bebas);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* 2. BAŞLIKLAR (Görsel 7): Montserrat - Bold / 32pt */
+h2, .font-title {
+  font-family: var(--font-montserrat);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* 3. ALT BAŞLIKLAR (Görsel 2): Montserrat - Bold / 36pt veya 24pt */
+h3, .font-subtitle {
+  font-family: var(--font-montserrat);
+  font-weight: 700;
+}
+
+/* 4. ÜST BİLGİ / KART BAŞLIKLARI (Görsel 4): Montserrat - SemiBold / 20pt */
+h4, .font-header-tag {
+  font-family: var(--font-montserrat);
+  font-weight: 600;
+}
+
+/* 5. GÖVDE VE AÇIKLAMA METİNLERİ (Görsel 5 & 6): Helvetica */
+p, span, li, input, textarea {
+  font-family: var(--font-helvetica);
+}
+
+/* ERİŞİLEBİLİRLİK (REDUCED MOTION) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* ARKA PLAN EFEKTLERİ */
+.pipeline-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to bottom, transparent, black 18%, black 82%, transparent);
+}
+
+.showcase-placeholder {
+  background-image:
+    linear-gradient(rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* ARKA PLAN SEÇENEĞİ 2: Yörüngeden gece Dünya — çok yavaş kamera kayması */
+@keyframes orbit-earth-drift {
+  0%   { transform: scale(1.02) rotate(0.5deg); }
+  100% { transform: scale(1.08) rotate(-0.7deg); }
+}
+.orbit-earth-drift {
+  transform-origin: 50% 100%;
+  animation: orbit-earth-drift 80s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit-earth-drift { animation: none; }
+}

@@ -1,0 +1,242 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>ION BG Generator</title>
+<style>html,body{margin:0;background:#000;color:#9cf;font:12px monospace}canvas{width:100%;height:auto;display:block}</style>
+</head><body>
+<div id="log">hazır</div>
+<canvas id="c"></canvas>
+<script>
+const VS = `attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;
+const FS = `
+precision highp float;
+uniform vec2 res; uniform int scene; uniform float seed; uniform sampler2D tex;
+const float PI=3.14159265;
+
+// ---- gürültü ----
+float h21(vec2 p){p=fract(p*vec2(123.34,456.21)+seed);p+=dot(p,p+45.32);return fract(p.x*p.y);}
+vec2 h22(vec2 p){float n=h21(p);return vec2(n,h21(p+n+17.1));}
+float vnoise(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);
+ return mix(mix(h21(i),h21(i+vec2(1,0)),u.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),u.x),u.y);}
+float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<7;i++){v+=a*vnoise(p);p=m*p;a*=.5;}return v;}
+float wfbm(vec2 p){vec2 q=vec2(fbm(p),fbm(p+vec2(5.2,1.3)));vec2 r=vec2(fbm(p+3.*q+vec2(1.7,9.2)),fbm(p+3.*q+vec2(8.3,2.8)));return fbm(p+2.5*r);}
+
+// ---- ION Cherenkov paleti ----
+vec3 C0=vec3(0.);vec3 C1=vec3(1.,113.,194.)/255.;vec3 C2=vec3(0.,140.,210.)/255.;vec3 C3=vec3(1.,160.,231.)/255.;
+vec3 C4=vec3(0.,190.,255.)/255.;vec3 C5=vec3(52.,220.,255.)/255.;vec3 CW=vec3(.90,.98,1.);
+vec3 pal(float t){t=clamp(t,0.,1.);
+ if(t<.35)return mix(C0,C1,smoothstep(0.,.35,t));
+ if(t<.5)return mix(C1,C2,(t-.35)/.15);
+ if(t<.65)return mix(C2,C3,(t-.5)/.15);
+ if(t<.8)return mix(C3,C4,(t-.65)/.15);
+ if(t<.92)return mix(C4,C5,(t-.8)/.12);
+ return mix(C5,CW,(t-.92)/.08);}
+
+// ---- yıldızlar ----
+vec3 stars(vec2 p, float scale, float dens, float bright){
+ vec2 g=p*scale; vec2 id=floor(g); vec2 f=fract(g)-.5; vec3 col=vec3(0.);
+ for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+  vec2 o=vec2(x,y); vec2 cid=id+o; float r=h21(cid*1.37);
+  if(r>dens)continue;
+  vec2 pos=o+h22(cid)-.5; float d=length(f-pos);
+  float b=pow(h21(cid+3.1),6.)*bright+.08;
+  float core=exp(-d*d*scale*scale*0.0*1.+0.)*0.;
+  float s=exp(-d*d/(0.0009+0.004*b))*b;
+  // parlaklara ince artı ışını
+  vec2 dd=abs(f-pos); float spike=b>0.6? (exp(-dd.x*90.)*exp(-dd.y*7.)+exp(-dd.y*90.)*exp(-dd.x*7.))*(b-.6)*.5:0.;
+  float tint=h21(cid+9.7);
+  vec3 sc=mix(vec3(.75,.92,1.),C5,tint*.6);
+  col+=sc*(s+spike);
+ }
+ return col;}
+
+vec3 starfield(vec2 p){
+ return stars(p,140.,.22,1.0)*.55+stars(p+7.,60.,.18,1.2)*.8+stars(p+3.,22.,.10,1.6);}
+
+// ---- nebula ----
+vec3 nebula(vec2 p, vec2 dir, float off, float width, float amt){
+ float band=dot(p,normalize(vec2(-dir.y,dir.x)))-off;
+ float m=exp(-band*band/(width*width));
+ float n=wfbm(p*1.6+seed*3.);
+ float d=fbm(p*5.+11.);           // toz şeritleri
+ float v=pow(n,2.3)*m*amt;
+ v*=mix(.35,1.,smoothstep(.35,.7,d));
+ float wisp=pow(fbm(p*3.2+vec2(4.,1.)),4.)*m*1.4;
+ return pal(v*1.25)+pal(wisp*.9)*.5;}
+
+// ---- sahne A: halkalı gezegen ----
+vec3 sceneA(vec2 p){
+ vec3 col=nebula(p,vec2(1.,.42),.06,.30,1.15);
+ col+=starfield(p)*(1.-clamp(length(col)*1.4,0.,.7));
+ vec2 C=vec2(.60,-.66); float R=.56;
+ vec3 L=normalize(vec3(-.72,.55,-.42)); // arkadan sol üst ışık (hilal)
+ vec2 q=(p-C)/R; float d=length(q);
+ // halka koordinatları
+ float ang=-.36; mat2 rot=mat2(cos(ang),-sin(ang),sin(ang),cos(ang));
+ vec2 v=rot*(p-C); v.y/=.20; float rr=length(v)/R;
+ float ringBand=smoothstep(1.28,1.34,rr)*(1.-smoothstep(2.15,2.3,rr));
+ float fine=vnoise(vec2(rr*260.,.5))*.5+vnoise(vec2(rr*95.,3.))*.3+vnoise(vec2(rr*31.,7.))*.2;
+ float rings=ringBand*pow(fine,1.6)*1.5*(.55+.45*smoothstep(1.3,1.7,rr));
+ rings*=1.-.9*smoothstep(1.80,1.83,rr)*(1.-smoothstep(1.88,1.91,rr)); // Cassini boşluğu
+ rings*=1.-.6*smoothstep(2.0,2.02,rr)*(1.-smoothstep(2.04,2.06,rr));
+ float ringLit=.55+.45*smoothstep(-1.,1.,-v.x/ (R*2.));
+ vec3 ringCol=mix(C2,C5,rings*.8)*rings*ringLit*.6;
+ bool behind=v.y>0.;
+ if(behind) col+=ringCol*(d>1.?1.:0.);
+ // atmosfer (dış)
+ if(d>1.){
+  vec2 dir2=normalize(p-C); float face=.25+.75*max(dot(dir2,normalize(L.xy)),0.);
+  float x=(d-1.)*R;
+  col+=C5*exp(-x/.006)*face*1.2+C4*exp(-x/.035)*face*.55+C1*exp(-x/.14)*face*.35;
+ } else {
+  vec3 n=vec3(q,sqrt(max(1.-d*d,0.)));
+  float dif=max(dot(n,L),0.);
+  vec2 sp=vec2(atan(n.x,n.z),asin(clamp(n.y,-1.,1.)));
+  float bands=fbm(vec2(sp.y*9.+fbm(sp*vec2(2.,6.)+2.)*1.6,sp.x*1.4+5.));
+  float storms=pow(fbm(sp*vec2(5.,12.)+8.),3.);
+  vec3 surf=mix(vec3(.002,.007,.018),mix(C1,C3,bands)*.32,bands*.75+storms*.35);
+  float term=smoothstep(-.08,.55,dot(n,L));     // yumuşak gece/gündüz sınırı
+  float fres=pow(1.-n.z,4.);
+  col=surf*(.05+term*1.15)+C4*pow(term,4.)*.22+C5*fres*(.12+term*2.0)+C1*fres*.15;
+ }
+ if(!behind) col+=ringCol;
+ // gezegen önündeki halkaya gölge (gezegen gölgesi, ışığın tersinde)
+ return col;}
+
+// ---- sahne B: ağ gezegeni + tutulma ----
+vec3 sceneB(vec2 p){
+ vec3 col=nebula(p,vec2(1.,-.30),.16,.26,1.05);
+ col+=starfield(p)*(1.-clamp(length(col)*1.4,0.,.7));
+ // tutulma (sol üst)
+ vec2 E=vec2(-.52,.27); float er=.085; float ed=length(p-E);
+ float a=atan(p.y-E.y,p.x-E.x);
+ float stream=.55+.45*fbm(vec2(a*3.,ed*6.))+.35*pow(fbm(vec2(a*9.,1.)),3.);
+ if(ed>er){ float x=ed-er;
+  col+=CW*exp(-x/.0025)*.9+C5*exp(-x/.012)*1.0*stream+C4*exp(-x/.05)*.6*stream+C1*exp(-x/.18)*.35; }
+ else { col=vec3(.0,.004,.01)+C5*pow(ed/er,40.)*.6; }
+ // dev gezegen ufku (alt)
+ vec2 C=vec2(.05,-1.58); float R=1.27; vec2 q=(p-C)/R; float d=length(q);
+ vec3 L=normalize(vec3(.15,.75,-.65));
+ if(d>1.){
+  float x=(d-1.)*R; vec2 dir2=normalize(p-C); float face=.35+.65*max(dot(dir2,normalize(L.xy)),0.);
+  col+=CW*exp(-x/.0018)*face*.8+C5*exp(-x/.009)*face*1.1+C4*exp(-x/.045)*face*.5+C1*exp(-x/.16)*face*.3;
+ } else {
+  vec3 n=vec3(q,sqrt(max(1.-d*d,0.)));
+  float dif=max(dot(n,L),0.);
+  float lon=atan(n.x,n.z), lat=asin(clamp(n.y,-1.,1.));
+  vec2 sp=vec2(lon*2.2,lat*4.);
+  float cont=smoothstep(.45,.62,fbm(sp*1.4+3.));              // kıtalar
+  vec3 surf=mix(vec3(.002,.008,.02),vec3(.006,.03,.06),cont);
+  // şehir/ağ ışıkları
+  vec2 g=sp*55.; vec2 id=floor(g); vec2 f=fract(g)-.5; vec2 o=h22(id)-.5;
+  float city=step(.62,h21(id*2.1))*cont*exp(-dot(f-o*.7,f-o*.7)*60.)*(.4+.6*h21(id+4.));
+  float limb=smoothstep(0.,.35,n.z);
+  // holografik enlem/boylam ızgarası
+  float gl=exp(-abs(fract(lon*6./3.14159)-.5)*0.+0.)*0.;
+  float latl=1.-smoothstep(0.,.018,abs(fract(lat*9./3.14159+.5)-.5));
+  float lonl=1.-smoothstep(0.,.018,abs(fract(lon*9./3.14159+.5)-.5));
+  float grid=max(latl,lonl)*.22*limb*(.4+.6*fbm(sp*3.));
+  float fres=pow(1.-n.z,5.);
+  col=surf+C5*city*1.6*limb+C3*grid+C4*fres*(.3+dif*2.)+C5*pow(dif,3.)*.35;
+ }
+ // ufukta doğan yıldız + anamorfik ışın
+ vec2 S=vec2(.24,-.317); float sd=length((p-S)*vec2(1.,1.));
+ col+=CW*exp(-sd/.004)*1.2+C5*exp(-sd/.03)*.7+C4*exp(-sd/.12)*.25;
+ col+=C5*exp(-abs(p.y-S.y)/.0016)*exp(-abs(p.x-S.x)/.16)*.45;
+ return col;}
+
+
+// ---- sahne C: gerçekçi yörünge Dünyası (NASA Black Marble dokusu) ----
+vec3 realStars(vec2 p){
+ float px=1./res.y; vec3 col=vec3(0.);
+ for(int L=0;L<3;L++){
+  float sc= L==0?300.:(L==1?120.:38.);
+  vec2 g=p*sc+float(L)*31.7; vec2 id=floor(g); vec2 f=fract(g);
+  float r=h21(id*1.13+float(L));
+  float dens= L==0?.28:(L==1?.22:.16);
+  if(r<dens){
+   vec2 pos=h22(id+7.3); float d=length((f-pos)/sc);
+   float mag=pow(h21(id+2.9),L==2?3.:6.);
+   float sig=px*(0.55+mag*(L==2?1.6:0.7));
+   float b=mag*(L==0?.22:(L==1?.45:1.25));
+   vec3 tint=mix(vec3(.80,.90,1.),vec3(.62,.86,1.),h21(id+5.5));
+   col+=tint*b*exp(-d*d/(sig*sig));
+  }
+ }
+ return col;}
+vec3 milky(vec2 p){
+ vec2 dir=normalize(vec2(1.,.55)); float band=dot(p,vec2(-dir.y,dir.x))-.30;
+ float m=exp(-band*band/(.22*.22));
+ float clump=fbm(p*2.4+seed*5.); float dust=fbm(p*6.+13.);
+ float v=m*pow(clump,2.2)*.55*mix(.25,1.,smoothstep(.38,.66,dust));
+ float fineStars=pow(vnoise(p*900.),18.)*m*1.2;
+ return C1*v*.55+C2*v*v*.4+vec3(.8,.9,1.)*fineStars;}
+
+vec3 sceneC(vec2 p){
+ vec3 col=milky(p)+realStars(p);
+ vec2 Cg=vec2(0.,-1.05); float R=1.0; vec2 q=(p-Cg)/R; float rho=length(q);
+ vec3 L=normalize(vec3(.38,.30,-.88));
+ vec2 Ld=normalize(L.xy);
+ if(rho<1.){
+  float c=asin(rho); float phi0=radians(-8.), lam0=radians(33.);
+  float sinc=sin(c), cosc=cos(c);
+  float lat=asin(clamp(cosc*sin(phi0)+(rho>1e-5? q.y*sinc*cos(phi0)/rho:0.),-1.,1.));
+  float lon=lam0+atan(q.x*sinc, rho*cosc*cos(phi0)-q.y*sinc*sin(phi0));
+  vec2 uv=vec2(fract((lon+PI)/(2.*PI)),(PI*.5-lat)/PI);
+  vec3 t=texture2D(tex,uv).rgb;
+  vec3 n=vec3(q,sqrt(max(1.-rho*rho,0.)));
+  float lights=smoothstep(.10,.95,max(t.r,t.g)-t.b*.30);
+  // ışıkların çevresinde yumuşak hale (8 örnekli halka bulanıklığı)
+  float halo=0.;
+  for(int k=0;k<8;k++){ float a=float(k)*.7854; vec2 o=vec2(cos(a),sin(a))*vec2(.0016,.0032);
+   vec3 tt=texture2D(tex,uv+o).rgb; halo+=smoothstep(.10,.95,max(tt.r,tt.g)-tt.b*.30); }
+  halo/=8.;
+  float land=smoothstep(.035,.12,t.b*.7+t.g*.5);
+  vec2 cp=vec2(lon*3.0,lat*5.5);
+  float cl=smoothstep(.50,.80,fbm(cp+fbm(cp*2.1+4.)*.9+seed));
+  float clThin=smoothstep(.45,.7,fbm(cp*2.6+9.))*.5;
+  float clouds=max(cl,clThin*.6);
+  float dl=dot(n,L);
+  float day=smoothstep(-.06,.22,dl);
+  float twi=exp(-pow((dl+.02)/.10,2.));
+  vec3 lightsCol=mix(C3,CW,smoothstep(.55,1.,lights))*pow(lights,1.35)+C4*halo*.38;
+  vec3 night=vec3(.002,.008,.02)*(.5+land)+lightsCol*1.05*(1.-clouds*.8)+vec3(.006,.02,.04)*clouds;
+  vec3 dayc=mix(vec3(.003,.03,.075),C1*.55+vec3(.01,.03,.04),land);
+  dayc=mix(dayc,vec3(.75,.92,1.),clouds*.85)*max(dl,0.)*1.6;
+  col=night*(1.-day)+dayc*day+C4*twi*.12;
+  float fres=pow(1.-n.z,3.);
+  col+=C2*fres*.10+C5*fres*pow(max(dot(normalize(q),Ld),0.),3.)*.55;
+ } else {
+  float x=(rho-1.)*R; float face=max(dot(normalize(q),Ld),0.);
+  col+=C5*exp(-x/.0035)*(.10+pow(face,2.)*1.7)+C4*exp(-x/.018)*(.04+pow(face,2.)*.7)+C1*exp(-x/.07)*pow(face,3.)*.3;
+  col+=C5*exp(-pow((x-.0075)/.0016,2.))*.32*(1.-face*.6); // airglow katmanı
+  vec2 S=Cg+Ld*R; float sd=length(p-S);
+  col+=CW*exp(-sd/.005)*1.2*face+C5*exp(-sd/.06)*.35*face;
+ }
+ return col;}
+
+void main(){
+ vec2 p=(gl_FragCoord.xy-.5*res)/res.y;
+ vec3 col= scene==0 ? sceneA(p) : (scene==1 ? sceneB(p) : sceneC(p));
+ col=1.-exp(-col*1.25);                       // yumuşak ton eşleme
+ col+= (h21(gl_FragCoord.xy*.731)-.5)/255.*1.5; // bantlaşmayı önleyen titreşim
+ gl_FragColor=vec4(col,1.);
+}`;
+const cv=document.getElementById('c'); const log=m=>document.getElementById('log').textContent=m;
+let TEXIMG=null;
+window.loadTex=()=>new Promise((ok,err)=>{const i=new Image();i.onload=()=>{TEXIMG=i;ok(i.width+'x'+i.height)};i.onerror=err;i.src='/bm8k.jpg';});
+function render(scene,w,h,seed){
+ cv.width=w;cv.height=h;
+ const gl=cv.getContext('webgl',{preserveDrawingBuffer:true,antialias:false});
+ const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o;};
+ const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
+ const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+ const loc=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+ gl.uniform2f(gl.getUniformLocation(pr,'res'),w,h);gl.uniform1i(gl.getUniformLocation(pr,'scene'),scene);gl.uniform1f(gl.getUniformLocation(pr,'seed'),seed);
+ if(TEXIMG){const tx=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tx);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,TEXIMG);gl.uniform1i(gl.getUniformLocation(pr,'tex'),0);}
+ gl.viewport(0,0,w,h);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.finish();
+}
+async function save(name){
+ const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+ const r=await fetch('/save/'+name,{method:'POST',body:blob});return await r.text();
+}
+window.gen=async(scene,w,h,seed,name)=>{try{render(scene,w,h,seed);const r=name?await save(name):'rendered';log(r);return r;}catch(e){log(String(e));return 'ERR '+e;}};
+</script></body></html>
