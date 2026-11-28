@@ -19,7 +19,7 @@ import {
 } from "@/dictionaries/translations";
 
 // Projendeki mevcut arka plan ve ışık efekt bileşenleri
-import OrbitEarthBackground from "@/components/OrbitEarthBackground";
+import GalaxyHoleBackground from "@/components/GalaxyHoleBackground";
 import ProductShowcase from "@/components/ProductShowcase";
 import ScrollGlow from "@/components/ScrollGlow";
 import ThreatPipeline from "@/components/ThreatPipeline";
@@ -183,7 +183,7 @@ export default function HeroSection({ language }: { language: Language }) {
       {/* =================================================================== */}
       {/* ARKA PLAN KATMANLARI (Glow Kesilmelerini Önleyen Katman Düzeni) */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <OrbitEarthBackground />
+        <GalaxyHoleBackground />
         <ScrollGlow />
       </div>
 

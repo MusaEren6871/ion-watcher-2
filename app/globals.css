@@ -95,16 +95,5 @@ p, span, li, input, textarea {
   background-size: 24px 24px;
 }
 
-/* ARKA PLAN SEÇENEĞİ 2: Yörüngeden gece Dünya — çok yavaş kamera kayması */
-@keyframes orbit-earth-drift {
-  0%   { transform: scale(1.02) rotate(0.5deg); }
-  100% { transform: scale(1.08) rotate(-0.7deg); }
-}
-.orbit-earth-drift {
-  transform-origin: 50% 100%;
-  animation: orbit-earth-drift 80s ease-in-out infinite alternate;
-  will-change: transform;
-}
-@media (prefers-reduced-motion: reduce) {
-  .orbit-earth-drift { animation: none; }
-}
+/* ARKA PLAN SEÇENEĞİ 2: görsel sabit kalır (büyüme/yakınlaşma yok) */
+.gh-dolly { transform: none; }
