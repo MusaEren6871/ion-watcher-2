@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -72,6 +72,12 @@ export default function HeroSection({ language }: { language: Language }) {
 
   const [dims, setDims] = useState({ w: 1920, h: 1080 });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  // Üst menü sayfanın en başında gizli; kaydırma başlayınca gelir
+  const [headerVisible, setHeaderVisible] = useState(false);
+  useMotionValueEvent(scrollY, "change", (v) => setHeaderVisible(v > 8));
+  useEffect(() => {
+    setHeaderVisible(window.scrollY > 8);
+  }, []);
   const [langDropdownOpen, setLangDropdownOpen] = useState(false);
   const [contactStatus, setContactStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
 
@@ -188,7 +194,7 @@ export default function HeroSection({ language }: { language: Language }) {
       </div>
 
       {/* HEADER */}
-      <header className="fixed inset-x-0 top-0 z-40 grid h-20 grid-cols-[1fr_auto_1fr] items-center border-b border-cyan-300/45 bg-[#050609]/95 px-4 shadow-[0_1px_12px_rgba(52,220,255,0.14)] sm:h-24 sm:px-12">
+      <header className={`fixed inset-x-0 top-0 z-40 transition-[translate,opacity] duration-500 ease-out ${headerVisible || mobileMenuOpen ? "translate-none opacity-100" : "pointer-events-none -translate-y-full opacity-0"} grid h-20 grid-cols-[1fr_auto_1fr] items-center border-b border-cyan-300/25 bg-[#050609]/45 px-4 shadow-[0_1px_12px_rgba(52,220,255,0.08)] backdrop-blur-md sm:h-24 sm:px-12`}>
         {/* MOBİL MENÜ OVERLAY */}
         {mobileMenuOpen && (
           <motion.div
