@@ -15,11 +15,10 @@ Kamera **sabit bakar**. Kaydırma tüneli "çalıştırır":
 | Ne | Nasıl |
 |---|---|
 | Akış (volan) | Her kaydırma tünele hız verir; kaburgalar kameranın yanından akıp geçer. Kaydırma durunca yavaşça rölanti akışına iner. Yukarı kaydırma tüneli geri akıtır. |
-| Yatış | Hızlıyken tünel hafifçe yatar (en fazla ~12°), yavaşlayınca düzelir. |
 | Güç dalgası | Kaydırma hızı şeritleri, kanal ve kılavuz ışıklarını ve uzaktaki çekirdeği parlatır. Kaburgadan kaburgaya ilerleyen enerji darbeleri hızlanır. Hızlı yükselir, yavaş söner. |
 | Taban güç | Sayfanın ilk %45'inde tünelin taban parlaklığı artar. |
 
-- Görsel hiçbir zaman büyütülüp küçültülmez.
+- Görsel hiçbir zaman büyütülüp küçültülmez; tünel sağa sola yatmaz, hep düz durur.
 - Hero'dan sonra arka plan en fazla %42 kararır.
 - Önceki sürümdeki tekerlek parlaması (`ScrollGlow`) bu seçenekte kaldırıldı; yerini tünelin kendi güç dalgası aldı.
 - Geliştirme modunda test için `window.__tunnelAt = 0..1` ilerlemeyi, `window.__tunnelSpeed = 6` akış hızını sabitler.

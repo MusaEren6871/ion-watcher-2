@@ -8,7 +8,6 @@
  * Kaydırma tüneli "çalıştırır":
  *   - Volan: her kaydırma tünele hız verir; kaburgalar kameranın yanından akıp geçer.
  *     Kaydırma durunca yavaşça rölanti akışına iner. Yukarı kaydırma geri akıtır.
- *   - Hızlıyken tünel hafifçe yatar (roll), yavaşlayınca düzelir.
  *   - Güç dalgası: kaydırma hızı şeritleri, kanal ışıklarını ve uzaktaki çekirdeği parlatır;
  *     enerji darbeleri ve titreşimler hızlanır. Hızlı yükselir, yavaş söner.
  *   - Sayfada ilerledikçe tünelin taban parlaklığı artar.
@@ -102,7 +101,6 @@ function CoreTunnelBackground() {
     const IDLE = 0.35; // rölanti akış hızı (birim/s; kaburga aralığı 1,6)
     let vel = IDLE; // volan: tünelin akış hızı
     let travel = 0; // kat edilen yol
-    let spin = 0; // tünelin dönme açısı
     let surge = 0; // güç dalgası 0..1
     let engine = 7.3; // kaydırma hızıyla hızlanan iç zaman (darbeler, titreşim); yedek görselle aynı başlangıç
     let raf = 0;
@@ -128,9 +126,6 @@ function CoreTunnelBackground() {
         if (typeof w.__tunnelSpeed === "number") vel = w.__tunnelSpeed;
       }
       travel = (travel + vel * dt) % 16000;
-      // hızlıyken hafif yatış (roll); yavaşlayınca düzelir
-      const bank = Math.max(-0.22, Math.min(0.22, (vel - idle) * 0.03));
-      spin += (bank - spin) * (1 - Math.exp(-dt * 2.5));
       const target = Math.min(1, Math.max(0, (Math.abs(vel) - IDLE) / 5));
       surge += (target - surge) * (1 - Math.exp(-dt * (target > surge ? 6 : 1.5)));
       engine += dt * (1 + 1.5 * surge);
@@ -140,7 +135,7 @@ function CoreTunnelBackground() {
       gl.uniform1f(uTime, engine);
       gl.uniform1f(uFov, 0.42 * (1 + 0.3 * portrait));
       gl.uniform1f(uTravel, travel);
-      gl.uniform1f(uSpin, spin);
+      gl.uniform1f(uSpin, 0); // yatış yok: tünel hep düz durur
       gl.uniform1f(uSurge, surge);
       gl.uniform1f(uPower, 0.8 + 0.35 * base);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
