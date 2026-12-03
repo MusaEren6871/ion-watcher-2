@@ -53,7 +53,7 @@ const logLabels: Record<Language, { time: string; source: string; destination: s
 };
 
 const contactInputClassName =
-  "w-full rounded-sm border border-white/15 bg-black/40 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 hover:border-white/30 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/15";
+  "w-full rounded-sm border border-white/15 bg-black/40 px-4 py-3 lg:[@media(max-height:860px)]:py-2 text-sm text-white outline-none transition placeholder:text-slate-600 hover:border-white/30 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/15";
 
 const contactStatusCopy: Record<Language, { sending: string; success: string; error: string }> = {
   TR: { sending: "Gönderiliyor...", success: "Mesajınız başarıyla gönderildi.", error: "Mesaj gönderilemedi. Lütfen tekrar deneyin." },
@@ -408,7 +408,7 @@ export default function HeroSection({ language }: { language: Language }) {
       <section className="relative z-10 flex h-[82svh] w-full items-center justify-center sm:h-screen" />
 
       {/* ANA İÇERİK KONTEYNERİ */}
-      <main className="relative z-20 mx-auto max-w-7xl px-5 pb-16 sm:px-12 sm:pb-24">
+      <main className="relative z-20 mx-auto max-w-7xl px-5 pb-16 sm:px-12 sm:pb-24 lg:pb-6">
 
         {/* === BÖLÜM 2: HERO (SİBER GÜVENLİK ODAKLI YENİ METİNLER) === */}
         <section id="hero" className="relative flex scroll-mt-20 flex-col items-center justify-between gap-6 pb-16 pt-16 sm:min-h-[70vh] sm:scroll-mt-24 sm:gap-8 sm:pb-24 sm:pt-24 lg:flex-row lg:gap-12 lg:pt-16">
@@ -1113,18 +1113,19 @@ export default function HeroSection({ language }: { language: Language }) {
         )}
 
         {/* === BÖLÜM 6: CONTACT === */}
-        <section id="contact" className="w-full scroll-mt-20 border border-white/15 bg-[#080a0e] p-3 sm:scroll-mt-24 sm:p-6">
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+        {/* masaüstünde sayfanın sonunda üst menünün altına tam oturur: yükseklik = ekran − menü (6rem) − üst/alt boşluk (2×1.5rem) */}
+        <section id="contact" className="w-full scroll-mt-20 border border-white/15 bg-[#080a0e] p-3 sm:scroll-mt-24 sm:p-6 lg:flex lg:min-h-[calc(100svh-9rem)] lg:scroll-mt-[7.5rem] lg:flex-col">
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:flex-1">
 
             {/* SOL KART: İletişim Bilgileri */}
-            <div className="flex flex-col justify-between border border-cyan-300/25 bg-[#071015] p-6 lg:col-span-2 sm:p-10">
+            <div className="flex flex-col justify-center border border-cyan-300/25 bg-[#071015] p-6 lg:col-span-2 sm:p-10 lg:[@media(max-height:860px)]:p-7">
               <div>
                 <h3 className="text-3xl font-extrabold text-white mb-2">{t.contact.title}</h3>
-                <p className="text-cyan-200/70 text-sm mb-10 font-light leading-relaxed">
+                <p className="text-cyan-200/70 text-sm mb-10 font-light leading-relaxed lg:[@media(max-height:860px)]:mb-6">
                   {t.contact.desc}
                 </p>
 
-                <div className="space-y-6">
+                <div className="space-y-6 lg:[@media(max-height:860px)]:space-y-4">
                   {/* Merkez Ofis */}
                   <div className="flex gap-4 items-start">
                     <div className="w-10 h-10 rounded-xl bg-[#34dcff]/10 flex items-center justify-center shrink-0 border border-[#34dcff]/20 mt-1">
@@ -1181,22 +1182,22 @@ export default function HeroSection({ language }: { language: Language }) {
             </div>
 
             {/* SAĞ KART: Form */}
-            <div className="lg:col-span-3 p-4 sm:p-10 flex flex-col justify-center">
-              <div className="mb-8">
+            <div className="lg:col-span-3 p-4 sm:p-10 flex flex-col justify-center lg:[@media(max-height:860px)]:py-5">
+              <div className="mb-8 lg:[@media(max-height:860px)]:mb-3">
                 <p className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-cyan-400">
                   {formCopy.eyebrow}
                 </p>
-                <h3 className="max-w-xl text-2xl font-bold leading-tight text-white sm:text-3xl">
+                <h3 className="max-w-xl text-2xl font-bold leading-tight text-white sm:text-3xl lg:[@media(max-height:860px)]:text-2xl">
                   {formCopy.title}
                 </h3>
               </div>
 
-              <form className="space-y-6" onSubmit={handleContactSubmit}>
+              <form className="space-y-6 lg:[@media(max-height:860px)]:space-y-3" onSubmit={handleContactSubmit}>
                 <div className="hidden" aria-hidden="true">
                   <label htmlFor="contact-website">Website</label>
                   <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 lg:[@media(max-height:860px)]:gap-4">
                   <div className="space-y-2">
                     <label htmlFor="contact-name" className="text-sm font-medium text-slate-300">{t.contact.name}</label>
                     <input id="contact-name" name="name" type="text" autoComplete="given-name" required minLength={2} placeholder={t.contact.name} className={contactInputClassName} />
@@ -1219,7 +1220,7 @@ export default function HeroSection({ language }: { language: Language }) {
 
                 <div className="space-y-2">
                   <label htmlFor="contact-message" className="text-sm font-medium text-slate-300">{t.contact.message}</label>
-                  <textarea id="contact-message" name="message" rows={4} required minLength={10} placeholder={t.contact.message} className={`${contactInputClassName} resize-none`} />
+                  <textarea id="contact-message" name="message" rows={4} required minLength={10} placeholder={t.contact.message} className={`${contactInputClassName} resize-none lg:[@media(max-height:860px)]:h-20`} />
                 </div>
 
                 <div className="space-y-3">
@@ -1241,7 +1242,7 @@ export default function HeroSection({ language }: { language: Language }) {
                       okudum.
                     </span>
                   </label>
-                  <button type="submit" disabled={contactStatus === "sending"} className="flex w-full items-center justify-center gap-2 rounded-md border border-cyan-300 bg-cyan-300 py-4 text-base font-bold text-slate-950 transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#030308] disabled:cursor-wait disabled:opacity-60">
+                  <button type="submit" disabled={contactStatus === "sending"} className="flex w-full items-center justify-center gap-2 rounded-md border border-cyan-300 bg-cyan-300 py-4 lg:[@media(max-height:860px)]:py-3 text-base font-bold text-slate-950 transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#030308] disabled:cursor-wait disabled:opacity-60">
                     {contactStatus === "sending" ? contactStatusCopy[currentLang].sending : t.contact.send}
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </button>
