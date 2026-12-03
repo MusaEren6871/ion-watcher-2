@@ -1,21 +1,36 @@
-# Arka Plan Seçeneği 2 — Galakside Kara Delik
+# Arka Plan Seçeneği 2 — Reaktör Tüneli (kaydırmayla çalışır)
 
 **Kaynak:** Kopya `ION-Watcher/ionwatcher-net-main/ionwatcher-net-main` projesinden alındı (orijinal değiştirilmedi).
 
-## Görsel
-`public/backgrounds/ion-galaksi-desktop.webp` (3840×2160) ve `ion-galaksi-mobile.webp` (1080×1920).
-- **Kaynak dosya:** Kullanıcının yüklediği `1354208.jpeg` (3840×2160).
-- **İşlem:** İki aşamalı keskinleştirme (ince ayrıntı ve yerel kontrast), ardından q86 WebP. Mobil için x=1308 px'ten 1215×2160 kesit alındı.
-- **Lisans: DOĞRULANMADI.** Görsel bir duvar kâğıdı sitesinden geliyor; sahibi ve lisansı bilinmiyor. Canlı, ticari bir sitede kullanmadan önce sahibini bulup lisans almak gerekir. Aksi hâlde telif riski vardır.
+## Fikir
+Reaktör çekirdeğine uzanan, on iki yüzlü kesitli uzun bir erişim tünelinin eksenindeyiz. Tünel belirli aralıklarla yapısal kaburgalarla bölünür; her kaburganın iç yüzünde parçalı bir ışık şeridi vardır. Duvarlar iki kademeli panellerle kaplıdır ve aralarda küçük durum ışıkları yanar. Köşe kanallarında ışık derinliğe doğru akar. Altta ızgaralı bir yürüme yolu ve kenar kılavuz ışıkları, üst köşelerde kelepçeli iki boru hattı bulunur. Tünelin sonunda uzak, sönük bir çekirdek parıltısı vardır.
 
-Önceki seçenek (NASA Black Marble'dan üretilen Dünya) dosyaları duruyor: `components/OrbitEarthBackground.tsx`, `ion-orbit-*.webp`, `ARKAPLAN-URETIM/`.
+Kaybolma noktası logonun tam arkasındadır. Sis sayesinde orası koyu kalır, yakındaki kaburgalar da logoyu çerçeveler.
 
-## Animasyon (`components/GalaxyHoleBackground.tsx`)
-Görselde ölçülen geometriye hizalı: kara delik (1915, 990) noktasında, yarıçapı yaklaşık 80 px; disk -20° eğik.
-- Disk boyunca Kepler hızlarıyla akan sıcak renkli ışık parçacıkları. Kara deliğin arkasına geçenler gölgede kaybolur.
-- Bükülmüş dairesel izler boyunca süzülen ışık.
-- Foton halkasında hafif nabız.
-- Yıldızların parıldaması.
-- Görsel sabit (büyüme/yakınlaşma yok). Yıldızlarda ve uzayda dört kollu parıltılar. Aşağı kaydırınca karartma.
+Her şey `components/coreTunnelShader.ts` içinde gerçek zamanlı WebGL ile çizilir. Kesişim analitiktir, raymarch kullanılmaz: kamera eksende olduğu için ışının çarptığı yüz, kaburga yüzleri, zemin ve borular doğrudan hesaplanır. Bu yüzden mobilde de ucuzdur.
 
-`prefers-reduced-motion` açıkken hareket yok. Mobilde daha az parçacık çizilir. Sekme gizliyken animasyon durur.
+## Kaydırma (`components/CoreTunnelBackground.tsx`)
+Kamera **sabit bakar**. Kaydırma tüneli "çalıştırır":
+
+| Ne | Nasıl |
+|---|---|
+| Akış (volan) | Her kaydırma tünele hız verir; kaburgalar kameranın yanından akıp geçer. Kaydırma durunca yavaşça rölanti akışına iner. Yukarı kaydırma tüneli geri akıtır. |
+| Yatış | Hızlıyken tünel hafifçe yatar (en fazla ~12°), yavaşlayınca düzelir. |
+| Güç dalgası | Kaydırma hızı şeritleri, kanal ve kılavuz ışıklarını ve uzaktaki çekirdeği parlatır. Kaburgadan kaburgaya ilerleyen enerji darbeleri hızlanır. Hızlı yükselir, yavaş söner. |
+| Taban güç | Sayfanın ilk %45'inde tünelin taban parlaklığı artar. |
+
+- Görsel hiçbir zaman büyütülüp küçültülmez.
+- Hero'dan sonra arka plan en fazla %42 kararır.
+- Önceki sürümdeki tekerlek parlaması (`ScrollGlow`) bu seçenekte kaldırıldı; yerini tünelin kendi güç dalgası aldı.
+- Geliştirme modunda test için `window.__tunnelAt = 0..1` ilerlemeyi, `window.__tunnelSpeed = 6` akış hızını sabitler.
+
+## Performans ve yedekler
+- Çizim çözünürlüğü kare süresine göre kendini ayarlar (0,35–1). Tarayıcının kısıtladığı kareler yavaşlık sayılmaz. Sekme gizliyken çizim durur.
+- Sahne hazır olana kadar `public/backgrounds/ion-tunel-desktop.webp` (3840×2160) / `ion-tunel-mobile.webp` (1080×1920) gösterilir. Bu görseller aynı shader'dan, aynı kamerayla çizilmiştir (2x2 örnekleme, ardından bloom, vinyet ve gren). `prefers-reduced-motion` açıksa ya da WebGL yoksa yalnızca bu görsel kullanılır.
+- **Yeniden üretim:** `node ARKAPLAN-URETIM/server.mjs 4030` → `http://localhost:4030/t` (`genT.html`) → `genT(3840,2160,'ion-tunel-4k.png',{fov:.42},128,2)` ve `genT(1080,1920,'ion-tunel-mobil.png',{fov:.546},128,2)`. Ardından `python ARKAPLAN-URETIM/post.py cikti/<giriş>.png cikti/<çıkış>.png` ve q86 WebP. Not: `genT.html` içindeki shader, `coreTunnelShader.ts`'nin kopyasıdır; shader değişirse yeniden kopyalanmalıdır.
+- **Lisans:** ION'a ait özgün çalışma; üçüncü taraf hakkı yok.
+
+## Önceki 2. seçenek tasarımları
+Dosyalar duruyor; dönmek için `components/HeroSection.tsx` içindeki bileşeni değiştirmek yeterli:
+- Galakside kara delik: `GalaxyHoleBackground.tsx`, `ion-galaksi-*.webp`. **Lisans DOĞRULANMADI:** kaynak görsel (`1354208.jpeg`) bir duvar kâğıdı sitesinden geliyor; canlı, ticari bir sitede kullanmadan önce sahibinden lisans alınmalı.
+- Yörüngeden gece Dünya (NASA Black Marble'dan üretildi): `OrbitEarthBackground.tsx`, `ion-orbit-*.webp`.

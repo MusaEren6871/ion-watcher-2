@@ -25,7 +25,7 @@ http.createServer((req, res) => {
       return;
     }
   }
-  const f = path.join(dir, "generator.html");
+  const f = path.join(dir, req.url.startsWith("/t") ? "genT.html" : "generator.html");
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.end(fs.readFileSync(f));
 }).listen(port, "127.0.0.1", () => console.log("generator on " + port));

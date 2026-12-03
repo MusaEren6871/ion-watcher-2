@@ -19,9 +19,8 @@ import {
 } from "@/dictionaries/translations";
 
 // Projendeki mevcut arka plan ve ışık efekt bileşenleri
-import GalaxyHoleBackground from "@/components/GalaxyHoleBackground";
+import CoreTunnelBackground from "@/components/CoreTunnelBackground";
 import ProductShowcase from "@/components/ProductShowcase";
-import ScrollGlow from "@/components/ScrollGlow";
 import ThreatPipeline from "@/components/ThreatPipeline";
 // Yeni eklediğimiz 3D Küre bileşeni
 import { GlobeCdn } from "./ui/cobe-globe-cdn";
@@ -189,8 +188,7 @@ export default function HeroSection({ language }: { language: Language }) {
       {/* =================================================================== */}
       {/* ARKA PLAN KATMANLARI (Glow Kesilmelerini Önleyen Katman Düzeni) */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <GalaxyHoleBackground />
-        <ScrollGlow />
+        <CoreTunnelBackground />
       </div>
 
       {/* HEADER */}
