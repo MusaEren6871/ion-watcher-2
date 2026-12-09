@@ -4,7 +4,7 @@
  * (gündüz/gece sınırı görseldekiyle aynı çıkacak biçimde L yönü ölçüldü). Ay (672, 657) px.
  * Bu shader görselin kendi ışığını canlandırır; uydular ve yörüngeler ayrı bir 2B katmanda.
  *  - gece tarafı: titreşen şehir ışıkları, ara sıra bulut içi şimşek
- *  - aydınlık kenarda nabız gibi atan atmosfer, kenarda doğan güneşin ışın patlaması
+ *  - kenarda doğan güneşin ışın patlaması (gezegenin çevresine ek atmosfer/aura çizilmez)
  *  - gündüz tarafında bulutlarda hafif ışık akışı; yıldız parıltısı, ay ışıltısı, kayan yıldız
  */
 
@@ -114,17 +114,6 @@ void main(){
         c += vec3(.72, .82, 1.)*exp(-dot(dl, dl)/.0045)*env*.9;
       }
     }
-
-    // aydınlık kenarda ince atmosfer çizgisi
-    c += vec3(.3, .7, 1.)*smoothstep(.965, 1., pr)*smoothstep(-.3, .6, limbLit)*.35;
-  }
-
-  // atmosfer: aydınlık kenarda nabız gibi atar
-  float breathe = .85 + .15*sin(t*.8);
-  if (pr > 1.) {
-    float hp = pr - 1.;
-    float lit = smoothstep(-.35, .55, limbLit);
-    c += vec3(.25, .6, 1.)*(exp(-hp*30.)*.7 + exp(-hp*7.)*.2)*lit*breathe;
   }
 
   // kenarda doğan güneş: parıltı, ışınlar ve anamorfik çizgi

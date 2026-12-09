@@ -4,7 +4,7 @@
  * ARKA PLAN SEÇENEĞİ 2 — YÖRÜNGEDEN GEZEGEN (WATCHER)
  * Kullanıcının gezegen görseli sabit durur (büyüme/kayma yok). İki katman:
  * 1) WebGL (`components/earthWatchShader.ts`): görselin kendi ışığı canlanır — gece tarafında şehir ışıkları
- *    ve şimşekler, aydınlık kenarda nabız gibi atan atmosfer, kenarda doğan güneşin ışın patlaması,
+ *    ve şimşekler, kenarda doğan güneşin ışın patlaması,
  *    yıldız parıltısı, ay ışıltısı, kayan yıldız.
  * 2) 2B tuval: gezegenin çevresinde eğik yörüngelerde dönen uydular (yalnızca ışık; yörünge çizgisi, iz ya da
  *    halka çizilmez). Gezegenin arkasına geçen uydu gizlenir.
