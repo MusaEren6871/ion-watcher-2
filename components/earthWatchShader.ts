@@ -54,8 +54,13 @@ void main(){
   vec2 sd = normalize(vec2(L.x, -L.y));          // güneşin ekrandaki yönü (y aşağı)
   vec2 dir = p/max(r, 1e-4);
   float limbLit = dot(vec2(dir.x, -dir.y), normalize(L.xy));  // kenarın güneşe bakan kısmı: 1
+  // Görselde gece tarafının kenarı ince, karanlık bir atmosfer bandıyla ~%6 daha dışarıda (ölçüldü):
+  // efektlerin gezegen sınırı o tarafta bu banda kadar genişletilir, kenarda boşluk kalmaz.
+  float re = 1. + .064*smoothstep(-.05, -.4, limbLit);
+  float pr = r/re;
+  vec2 pp = p/re;
 
-  if (r > 1.01) {
+  if (pr > 1.01) {
     // yıldız parıltısı
     vec2 px = 3. / uTex;
     float Ln = lum(texture2D(uImg, tuv + vec2(px.x, 0.)).rgb) + lum(texture2D(uImg, tuv - vec2(px.x, 0.)).rgb)
@@ -73,9 +78,9 @@ void main(){
     c += vec3(.75, .85, 1.)*on*exp(-dot(so, so)*60.)*tw2*.55;
   }
 
-  if (r < 1.) {
-    float z = sqrt(1. - r*r);
-    vec3 n = vec3(p.x, -p.y, z);
+  if (pr < 1.) {
+    float z = sqrt(1. - pr*pr);
+    vec3 n = vec3(pp.x, -pp.y, z);
     float ndl = dot(n, L);
     float night = smoothstep(.04, -.2, ndl);
     float day = smoothstep(-.05, .3, ndl);
@@ -95,7 +100,7 @@ void main(){
     float fl = .8 + .2*sin(t*(2. + 4.*h31(id + 9.9)) + 6.283*h31(id));
     vec3 city = vec3(1., .76, .42)*(pt*1.6*fl + glow*.45);
     city += vec3(.2, .86, 1.)*pt*step(h31(id + 5.5), .12)*1.4*(.5 + .5*sin(t*1.7 + h31(id)*20.)); // ION mavisi düğümler
-    c += city*land*night*smoothstep(.0, .25, z);
+    c += city*land*night*smoothstep(.0, .06, z);
 
     // gece tarafında bulut içi şimşek
     const float LP = .9;
@@ -105,20 +110,21 @@ void main(){
       vec3 n0 = vec3(rp.x, -rp.y, sqrt(1. - dot(rp, rp)));
       if (dot(n0, L) < -.12) {
         float env = exp(-llt*16.) + .7*exp(-max(llt - .14, 0.)*22.)*step(.14, llt);
-        vec2 dl = p - rp;
+        vec2 dl = pp - rp;
         c += vec3(.72, .82, 1.)*exp(-dot(dl, dl)/.0045)*env*.9;
       }
     }
 
     // aydınlık kenarda ince atmosfer çizgisi
-    c += vec3(.3, .7, 1.)*smoothstep(.965, 1., r)*smoothstep(-.3, .6, limbLit)*.35;
+    c += vec3(.3, .7, 1.)*smoothstep(.965, 1., pr)*smoothstep(-.3, .6, limbLit)*.35;
   }
 
   // atmosfer: aydınlık kenarda nabız gibi atar
   float breathe = .85 + .15*sin(t*.8);
-  if (r > 1.) {
+  if (pr > 1.) {
+    float hp = pr - 1.;
     float lit = smoothstep(-.35, .55, limbLit);
-    c += vec3(.25, .6, 1.)*(exp(-h*30.)*.7 + exp(-h*7.)*.2)*lit*breathe;
+    c += vec3(.25, .6, 1.)*(exp(-hp*30.)*.7 + exp(-hp*7.)*.2)*lit*breathe;
   }
 
   // kenarda doğan güneş: parıltı, ışınlar ve anamorfik çizgi

@@ -6,8 +6,8 @@
  * 1) WebGL (`components/earthWatchShader.ts`): görselin kendi ışığı canlanır — gece tarafında şehir ışıkları
  *    ve şimşekler, aydınlık kenarda nabız gibi atan atmosfer, kenarda doğan güneşin ışın patlaması,
  *    yıldız parıltısı, ay ışıltısı, kayan yıldız.
- * 2) 2B tuval: gezegenin çevresinde eğik yörüngeler ve üzerlerinde dönen uydular (ara sıra sinyal halkası
- *    yayar). Gezegenin üzerine çizgi çizilmez: yörünge ve izler yalnızca uzayda görünür.
+ * 2) 2B tuval: gezegenin çevresinde eğik yörüngelerde dönen uydular (yalnızca ışık; yörünge çizgisi, iz ya da
+ *    halka çizilmez). Gezegenin arkasına geçen uydu gizlenir.
  * Kaydırınca okunurluk için arka plan kararır. prefers-reduced-motion veya WebGL yoksa: yalnızca görsel.
  */
 
@@ -190,12 +190,16 @@ function EarthWatchBackground() {
 
       // gezegen birimindeki 3B nokta -> ekran
       const proj = (P: V3): [number, number] => [mapX + (PC_X + P[0] * PR) * mapK, mapY + (PC_Y - P[1] * PR) * mapK];
-      const hidden = (P: V3) => P[2] < 0 && P[0] * P[0] + P[1] * P[1] < 1;
-      // gezegenin üzerine çizgi çizilmez (önden geçen yörünge ve iz kısımları da)
-      const overDisk = (P: V3) => P[0] * P[0] + P[1] * P[1] < 1.0;
+      // gece tarafında görseldeki gezegen kenarı ~%6 dışarıda (shader ile aynı ölçü)
+      const LXY = Math.hypot(-0.4652, 0.8714);
+      const edge = (P: V3) => {
+        const r = Math.hypot(P[0], P[1]) || 1;
+        const lit = (P[0] / r) * (-0.4652 / LXY) + (P[1] / r) * (0.8714 / LXY);
+        const k = Math.min(1, Math.max(0, (lit + 0.05) / -0.35));
+        return 1 + 0.064 * k * k * (3 - 2 * k);
+      };
+      const hidden = (P: V3) => P[2] < 0 && Math.hypot(P[0], P[1]) < edge(P);
 
-      const pings: { x: number; y: number; t0: number }[] = [];
-      let nextPing = 2;
 
       const drawFx = (t: number) => {
         const W = fx.width;
@@ -212,42 +216,10 @@ function EarthWatchBackground() {
             o.r * (Math.cos(a) * o.u[1] + Math.sin(a) * o.v[1]),
             o.r * (Math.cos(a) * o.u[2] + Math.sin(a) * o.v[2]),
           ];
-          ctx.lineWidth = lw;
-          const N = 160;
-          let prev = pt(0);
-          for (let i = 1; i <= N; i++) {
-            const cur = pt((i / N) * Math.PI * 2);
-            if (!overDisk(prev) && !overDisk(cur)) {
-              const front = cur[2] > 0 ? 1 : 0.45;
-              const [x0, y0] = proj(prev);
-              const [x1, y1] = proj(cur);
-              ctx.strokeStyle = `rgba(52,220,255,${0.16 * front})`;
-              ctx.beginPath();
-              ctx.moveTo(x0, y0);
-              ctx.lineTo(x1, y1);
-              ctx.stroke();
-            }
-            prev = cur;
-          }
           for (const ph of o.sats) {
             const a = ph + t * o.w;
             const P = pt(a);
             if (hidden(P)) continue;
-            // iz
-            const dirSign = Math.sign(o.w);
-            for (let k = 1; k <= 24; k++) {
-              const Pa = pt(a - dirSign * k * 0.018);
-              const Pb = pt(a - dirSign * (k - 1) * 0.018);
-              if (overDisk(Pa) || overDisk(Pb)) break;
-              const [xa, ya] = proj(Pa);
-              const [xb, yb] = proj(Pb);
-              ctx.strokeStyle = `rgba(120,230,255,${0.5 * (1 - k / 24)})`;
-              ctx.lineWidth = lw * 1.6;
-              ctx.beginPath();
-              ctx.moveTo(xa, ya);
-              ctx.lineTo(xb, yb);
-              ctx.stroke();
-            }
             const [x, y] = proj(P);
             const g = ctx.createRadialGradient(x, y, 0, x, y, u * 0.06);
             g.addColorStop(0, "rgba(140,235,255,0.55)");
@@ -265,26 +237,7 @@ function EarthWatchBackground() {
               ctx.arc(x + lw * 4, y, lw * 1.6, 0, Math.PI * 2);
               ctx.fill();
             }
-            if (t > nextPing && !overDisk(P)) {
-              pings.push({ x, y, t0: t });
-              nextPing = t + 2.5 + Math.random() * 2.5;
-            }
           }
-        }
-
-        // sinyal halkaları
-        for (let i = pings.length - 1; i >= 0; i--) {
-          const pg = pings[i];
-          const age = t - pg.t0;
-          if (age > 2) {
-            pings.splice(i, 1);
-            continue;
-          }
-          ctx.strokeStyle = `rgba(52,220,255,${0.6 * (1 - age / 2)})`;
-          ctx.lineWidth = lw * 1.4;
-          ctx.beginPath();
-          ctx.arc(pg.x, pg.y, u * (0.02 + age * 0.12), 0, Math.PI * 2);
-          ctx.stroke();
         }
 
         ctx.globalCompositeOperation = "source-over";

@@ -23,10 +23,10 @@ Görsel sabittir: büyümez, kaymaz. Efektler görselden ölçülen gezegene otu
 - **Gündüz tarafı:** bulutlarda hafif ışık akışı.
 - **Uzay:** görseldeki yıldızlar parıldar, boş uzaya sönük yeni yıldızlar eklenir, ay hafifçe ışıldar, ara sıra kayan yıldız geçer.
 
-**2B katman (yörüngeler ve uydular):**
-- **Yörüngeler:** gezegenin çevresinde üç eğik yörünge (ince ION mavisi çizgiler). Gezegenin üzerine çizgi çizilmez: yörüngelerin ve uydu izlerinin gezegenin önünden ya da arkasından geçen kısımları gizlenir.
-- **Uydular:** yörüngelerde farklı hız ve yönlerde dönen beş uydu. Her birinin parlak izi ve yanıp sönen ışığı var. Gezegenin arkasına geçince kaybolurlar; uzaydayken ara sıra sinyal halkası yayarlar.
-- Kuzey ışıkları ve gezegen yüzeyindeki veri yayları kullanıcı isteğiyle kaldırıldı.
+**2B katman (uydular):**
+- **Uydular:** gezegenin çevresinde üç eğik yörüngede, farklı hız ve yönlerde dönen beş uydu ışığı; yanıp sönen seyir ışıkları var. Gezegenin arkasına geçince kaybolurlar. Yörünge çizgisi, iz ya da halka çizilmez.
+- Kuzey ışıkları, veri yayları, yörünge çizgileri, uydu izleri ve sinyal halkaları kullanıcı isteğiyle kaldırıldı.
+- Görselde gezegenin gece tarafı ince, karanlık bir atmosfer bandıyla ölçülen çemberden ~%6 dışarı taşar. Efektlerin gezegen sınırı o tarafta bu banda kadar genişletildi; şehir ışıkları kenara kadar uzanır, uydular tam bu sınırın arkasında gizlenir.
 - Logonun arkasında hafif bir karartma var (aydınlık bulutların önünde okunurluk). Kaydırınca arka plan en fazla %45 kararır.
 
 ### Performans ve yedekler
