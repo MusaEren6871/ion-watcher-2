@@ -18,16 +18,15 @@ Görsel sabittir: büyümez, kaymaz. Efektler görselden ölçülen gezegene otu
 **WebGL katmanı (görselin kendi ışığı):**
 - **Şehir ışıkları:** gece tarafında kıtalara ve kümelere dağılmış altın rengi ışıklar, tek tek titreşir. Aralarında yanıp sönen ION mavisi düğümler var.
 - **Şimşek:** gece tarafındaki bulutlarda rastgele yerlerde çift çakan şimşekler.
-- **Kuzey ışıkları:** gezegenin karanlık kenarında yeşilden maviye dalgalanan perdeler.
 - **Atmosfer:** aydınlık kenarda nabız gibi atan mavi atmosfer ve ince kenar çizgisi.
 - **Doğan güneş:** gezegenin aydınlık kenarında (logonun üstünde) yavaşça dönen ışınlar, parlak çekirdek ve yatay mavi çizgiyle nabız gibi atan güneş patlaması.
 - **Gündüz tarafı:** bulutlarda hafif ışık akışı.
 - **Uzay:** görseldeki yıldızlar parıldar, boş uzaya sönük yeni yıldızlar eklenir, ay hafifçe ışıldar, ara sıra kayan yıldız geçer.
 
-**2B katman (yörüngeler ve veri):**
-- **Yörüngeler:** gezegenin çevresinde üç eğik yörünge (ince ION mavisi çizgiler). Gezegenin arkasında kalan kısımları gizlenir.
-- **Uydular:** yörüngelerde farklı hız ve yönlerde dönen beş uydu. Her birinin parlak izi ve yanıp sönen ışığı var. Gezegenin arkasına geçince kaybolurlar; ara sıra sinyal halkası yayarlar.
-- **Veri yayları:** gezegenin yüzeyindeki noktalar arasında yükselen yaylar. Yay çizilir, üzerinde ışık akar ve söner; uç noktalar nabız gibi atar. Aynı anda en fazla beş yay.
+**2B katman (yörüngeler ve uydular):**
+- **Yörüngeler:** gezegenin çevresinde üç eğik yörünge (ince ION mavisi çizgiler). Gezegenin üzerine çizgi çizilmez: yörüngelerin ve uydu izlerinin gezegenin önünden ya da arkasından geçen kısımları gizlenir.
+- **Uydular:** yörüngelerde farklı hız ve yönlerde dönen beş uydu. Her birinin parlak izi ve yanıp sönen ışığı var. Gezegenin arkasına geçince kaybolurlar; uzaydayken ara sıra sinyal halkası yayarlar.
+- Kuzey ışıkları ve gezegen yüzeyindeki veri yayları kullanıcı isteğiyle kaldırıldı.
 - Logonun arkasında hafif bir karartma var (aydınlık bulutların önünde okunurluk). Kaydırınca arka plan en fazla %45 kararır.
 
 ### Performans ve yedekler

@@ -2,9 +2,8 @@
  * Yörüngeden gezegen: kullanıcının gezegen görseline (3840x2160) çizilen efektler. Görsel sabittir.
  * Gezegen görselden ölçüldü: merkez (2542, 1324) px, yarıçap 918 px. Güneş sol üstten, hafif arkadan
  * (gündüz/gece sınırı görseldekiyle aynı çıkacak biçimde L yönü ölçüldü). Ay (672, 657) px.
- * Bu shader görselin kendi ışığını canlandırır; uydular, yörüngeler ve veri yayları ayrı bir 2B katmanda.
+ * Bu shader görselin kendi ışığını canlandırır; uydular ve yörüngeler ayrı bir 2B katmanda.
  *  - gece tarafı: titreşen şehir ışıkları, ara sıra bulut içi şimşek
- *  - karanlık kenarda dalgalanan kuzey ışıkları
  *  - aydınlık kenarda nabız gibi atan atmosfer, kenarda doğan güneşin ışın patlaması
  *  - gündüz tarafında bulutlarda hafif ışık akışı; yıldız parıltısı, ay ışıltısı, kayan yıldız
  */
@@ -120,20 +119,6 @@ void main(){
   if (r > 1.) {
     float lit = smoothstep(-.35, .55, limbLit);
     c += vec3(.25, .6, 1.)*(exp(-h*30.)*.7 + exp(-h*7.)*.2)*lit*breathe;
-  }
-
-  // karanlık kenarda kuzey ışıkları
-  if (h > -.03 && h < .2) {
-    float ang = atan(p.y, p.x);
-    float side = smoothstep(-.05, -.5, limbLit);
-    float curt = fbm3(vec3(ang*22., t*.35, 0.));
-    float streak = .5 + .5*sin(ang*140. + curt*9. + t*.6);
-    float wave = .5 + .5*sin(ang*6. - t*.45);
-    float top = .045 + .09*curt*wave;
-    float a = smoothstep(-.03, .005, h)*exp(-max(h, 0.)/top)*(.4 + .6*streak)*side;
-    a *= .55 + .45*sin(t*.5 + ang*3.);
-    vec3 ac = mix(vec3(.15, 1., .62), vec3(.2, .72, 1.), smoothstep(0., .1, h + .02*curt));
-    c += ac*a*.95;
   }
 
   // kenarda doğan güneş: parıltı, ışınlar ve anamorfik çizgi
