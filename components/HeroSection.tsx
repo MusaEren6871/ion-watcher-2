@@ -19,7 +19,7 @@ import {
 } from "@/dictionaries/translations";
 
 // Projendeki mevcut arka plan ve ışık efekt bileşenleri
-import CoreTunnelBackground from "@/components/CoreTunnelBackground";
+import EarthWatchBackground from "@/components/EarthWatchBackground";
 import ProductShowcase from "@/components/ProductShowcase";
 import ThreatPipeline from "@/components/ThreatPipeline";
 // Yeni eklediğimiz 3D Küre bileşeni
@@ -188,7 +188,7 @@ export default function HeroSection({ language }: { language: Language }) {
       {/* =================================================================== */}
       {/* ARKA PLAN KATMANLARI (Glow Kesilmelerini Önleyen Katman Düzeni) */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <CoreTunnelBackground />
+        <EarthWatchBackground />
       </div>
 
       {/* HEADER */}

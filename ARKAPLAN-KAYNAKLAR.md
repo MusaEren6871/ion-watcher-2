@@ -1,15 +1,53 @@
-# Arka Plan Seçeneği 2 — Reaktör Tüneli (kaydırmayla çalışır)
+# Arka Plan Seçeneği 2 — Yörüngeden Gezegen (Watcher)
 
 **Kaynak:** Kopya `ION-Watcher/ionwatcher-net-main/ionwatcher-net-main` projesinden alındı (orijinal değiştirilmedi).
 
-## Fikir
+## Görsel
+Kullanıcının yüklediği gezegen görseli: sol üstten aydınlanan, gece tarafı sağ altta kalan büyük bir gezegen ve solda küçük bir ay (3840×2160).
+- `public/backgrounds/ion-yorunge-desktop.webp`: 3840×2160, WebP q88 (~204 KB).
+- `public/backgrounds/ion-yorunge-mobile.webp`: logo ekseninde 1215×2160 dikey kesit, 1080×1920, WebP q86 (~96 KB).
+- Orijinal JPG siteye dahil değil: `Web/ARKAPLAN-GORSELLER/secenek2-gezegen-orijinal.jpg`.
+
+| Dosya | Kaynak | Lisans |
+|---|---|---|
+| `ion-yorunge-desktop.webp`, `ion-yorunge-mobile.webp` | Kullanıcı tarafından sağlandı. Orijinal dosya adı `wallpapersden.com_k-planet-earth_3840x2160.jpg`; bir duvar kâğıdı sitesinden (wallpapersden.com) indirilmiş. Sanatçısı bilinmiyor. | **Belirsiz.** Duvar kâğıdı siteleri genellikle kullanım izni vermez. Canlıya almadan önce kaynağı bulunup izin doğrulanmalı ya da lisansı açık bir görselle değiştirilmeli. |
+
+## Animasyon (`components/EarthWatchBackground.tsx`, shader `components/earthWatchShader.ts`)
+Görsel sabittir: büyümez, kaymaz. Efektler görselden ölçülen gezegene oturur: merkez (2542, 1324) px, yarıçap 918 px. Güneş yönü, gündüz/gece sınırı görseldekiyle örtüşecek biçimde ölçüldü.
+
+**WebGL katmanı (görselin kendi ışığı):**
+- **Şehir ışıkları:** gece tarafında kıtalara ve kümelere dağılmış altın rengi ışıklar, tek tek titreşir. Aralarında yanıp sönen ION mavisi düğümler var.
+- **Şimşek:** gece tarafındaki bulutlarda rastgele yerlerde çift çakan şimşekler.
+- **Kuzey ışıkları:** gezegenin karanlık kenarında yeşilden maviye dalgalanan perdeler.
+- **Atmosfer:** aydınlık kenarda nabız gibi atan mavi atmosfer ve ince kenar çizgisi.
+- **Doğan güneş:** gezegenin aydınlık kenarında (logonun üstünde) yavaşça dönen ışınlar, parlak çekirdek ve yatay mavi çizgiyle nabız gibi atan güneş patlaması.
+- **Gündüz tarafı:** bulutlarda hafif ışık akışı.
+- **Uzay:** görseldeki yıldızlar parıldar, boş uzaya sönük yeni yıldızlar eklenir, ay hafifçe ışıldar, ara sıra kayan yıldız geçer.
+
+**2B katman (yörüngeler ve veri):**
+- **Yörüngeler:** gezegenin çevresinde üç eğik yörünge (ince ION mavisi çizgiler). Gezegenin arkasında kalan kısımları gizlenir.
+- **Uydular:** yörüngelerde farklı hız ve yönlerde dönen beş uydu. Her birinin parlak izi ve yanıp sönen ışığı var. Gezegenin arkasına geçince kaybolurlar; ara sıra sinyal halkası yayarlar.
+- **Veri yayları:** gezegenin yüzeyindeki noktalar arasında yükselen yaylar. Yay çizilir, üzerinde ışık akar ve söner; uç noktalar nabız gibi atar. Aynı anda en fazla beş yay.
+- Logonun arkasında hafif bir karartma var (aydınlık bulutların önünde okunurluk). Kaydırınca arka plan en fazla %45 kararır.
+
+### Performans ve yedekler
+- WebGL, 60 fps hedefli. Çözünürlük cihaz piksel oranına göre (en fazla 2x, en fazla ~2,6 MP). Kare hızı tutmazsa önce çözünürlük yarıya kadar iner, sonra 30 fps'e geçilir. Sekme gizliyken çizim durur.
+- Görsel hemen gösterilir, animasyon yüklenince üstüne yumuşakça geçer. `prefers-reduced-motion` açıksa ya da WebGL yoksa yalnızca görsel gösterilir.
+
+## Önceki 2. seçenek tasarımları
+Dosyalar duruyor; dönmek için `components/HeroSection.tsx` içindeki bileşeni değiştirmek yeterli. Sayfa sonundaki iletişim bölümü düzenlemesi tüm tasarımlarda geçerli.
+
+## Reaktör Tüneli (kaydırmayla çalışır) — `CoreTunnelBackground.tsx`
+
+
+### Fikir
 Reaktör çekirdeğine uzanan, on iki yüzlü kesitli uzun bir erişim tünelinin eksenindeyiz. Tünel belirli aralıklarla yapısal kaburgalarla bölünür; her kaburganın iç yüzünde parçalı bir ışık şeridi vardır. Duvarlar iki kademeli panellerle kaplıdır ve aralarda küçük durum ışıkları yanar. Köşe kanallarında ışık derinliğe doğru akar. Altta ızgaralı bir yürüme yolu ve kenar kılavuz ışıkları, üst köşelerde kelepçeli iki boru hattı bulunur. Tünelin sonunda uzak, sönük bir çekirdek parıltısı vardır.
 
 Kaybolma noktası logonun tam arkasındadır. Sis sayesinde orası koyu kalır, yakındaki kaburgalar da logoyu çerçeveler.
 
 Her şey `components/coreTunnelShader.ts` içinde gerçek zamanlı WebGL ile çizilir. Kesişim analitiktir, raymarch kullanılmaz: kamera eksende olduğu için ışının çarptığı yüz, kaburga yüzleri, zemin ve borular doğrudan hesaplanır. Bu yüzden mobilde de ucuzdur.
 
-## Kaydırma (`components/CoreTunnelBackground.tsx`)
+### Kaydırma (`components/CoreTunnelBackground.tsx`)
 Kamera **sabit bakar**. Kaydırma tüneli "çalıştırır":
 
 | Ne | Nasıl |
@@ -23,13 +61,13 @@ Kamera **sabit bakar**. Kaydırma tüneli "çalıştırır":
 - Önceki sürümdeki tekerlek parlaması (`ScrollGlow`) bu seçenekte kaldırıldı; yerini tünelin kendi güç dalgası aldı.
 - Geliştirme modunda test için `window.__tunnelAt = 0..1` ilerlemeyi, `window.__tunnelSpeed = 6` akış hızını sabitler.
 
-## Performans ve yedekler
+### Performans ve yedekler
 - Çizim çözünürlüğü kare süresine göre kendini ayarlar (0,35–1). Tarayıcının kısıtladığı kareler yavaşlık sayılmaz. Sekme gizliyken çizim durur.
 - Sahne hazır olana kadar `public/backgrounds/ion-tunel-desktop.webp` (3840×2160) / `ion-tunel-mobile.webp` (1080×1920) gösterilir. Bu görseller aynı shader'dan, aynı kamerayla çizilmiştir (2x2 örnekleme, ardından bloom, vinyet ve gren). `prefers-reduced-motion` açıksa ya da WebGL yoksa yalnızca bu görsel kullanılır.
 - **Yeniden üretim:** `node ARKAPLAN-URETIM/server.mjs 4030` → `http://localhost:4030/t` (`genT.html`) → `genT(3840,2160,'ion-tunel-4k.png',{fov:.42},128,2)` ve `genT(1080,1920,'ion-tunel-mobil.png',{fov:.546},128,2)`. Ardından `python ARKAPLAN-URETIM/post.py cikti/<giriş>.png cikti/<çıkış>.png` ve q86 WebP. Not: `genT.html` içindeki shader, `coreTunnelShader.ts`'nin kopyasıdır; shader değişirse yeniden kopyalanmalıdır.
 - **Lisans:** ION'a ait özgün çalışma; üçüncü taraf hakkı yok.
 
-## Önceki 2. seçenek tasarımları
+### Daha önceki tasarımlar
 Dosyalar duruyor; dönmek için `components/HeroSection.tsx` içindeki bileşeni değiştirmek yeterli:
 - Galakside kara delik: `GalaxyHoleBackground.tsx`, `ion-galaksi-*.webp`. **Lisans DOĞRULANMADI:** kaynak görsel (`1354208.jpeg`) bir duvar kâğıdı sitesinden geliyor; canlı, ticari bir sitede kullanmadan önce sahibinden lisans alınmalı.
 - Yörüngeden gece Dünya (NASA Black Marble'dan üretildi): `OrbitEarthBackground.tsx`, `ion-orbit-*.webp`.
