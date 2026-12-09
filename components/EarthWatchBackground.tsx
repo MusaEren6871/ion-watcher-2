@@ -17,9 +17,13 @@ import { EARTH_FRAG, EARTH_VERT } from "@/components/earthWatchShader";
 // Asıl görsel 3840x2160; gezegen ölçüleri (px)
 const IMG_W = 3840;
 const IMG_H = 2160;
-const PC_X = 2542;
-const PC_Y = 1324;
-const PR = 918;
+// Gezegen görselde hafif elips (kenardan ölçüldü; shader ile aynı değerler)
+const EC_X = 2570.8;
+const EC_Y = 1331.6;
+const EA = 945.2;
+const EB = 911.8;
+const E1: [number, number] = [0.9377, 0.3476];
+const E2: [number, number] = [-0.3476, 0.9377];
 // Görsellerin asıl görseldeki yeri (px: x0, y0, w, h)
 const CROP_DESKTOP = [0, 0, IMG_W, IMG_H] as const;
 const CROP_MOBILE = [1350, 0, 1215, IMG_H] as const;
@@ -189,16 +193,17 @@ function EarthWatchBackground() {
       resize();
 
       // gezegen birimindeki 3B nokta -> ekran
-      const proj = (P: V3): [number, number] => [mapX + (PC_X + P[0] * PR) * mapK, mapY + (PC_Y - P[1] * PR) * mapK];
-      // gece tarafında görseldeki gezegen kenarı ~%6 dışarıda (shader ile aynı ölçü)
-      const LXY = Math.hypot(-0.4652, 0.8714);
-      const edge = (P: V3) => {
-        const r = Math.hypot(P[0], P[1]) || 1;
-        const lit = (P[0] / r) * (-0.4652 / LXY) + (P[1] / r) * (0.8714 / LXY);
-        const k = Math.min(1, Math.max(0, (lit + 0.05) / -0.35));
-        return 1 + 0.064 * k * k * (3 - 2 * k);
+      // gezegen birimindeki 3B nokta (birim küre) -> görseldeki elips -> ekran
+      const proj = (P: V3): [number, number] => {
+        const px = P[0];
+        const py = -P[1];
+        const a = (px * E1[0] + py * E1[1]) * EA;
+        const b = (px * E2[0] + py * E2[1]) * EB;
+        const X = EC_X + a * E1[0] + b * E2[0];
+        const Y = EC_Y + a * E1[1] + b * E2[1];
+        return [mapX + X * mapK, mapY + Y * mapK];
       };
-      const hidden = (P: V3) => P[2] < 0 && Math.hypot(P[0], P[1]) < edge(P);
+      const hidden = (P: V3) => P[2] < 0 && P[0] * P[0] + P[1] * P[1] < 1;
 
 
       const drawFx = (t: number) => {
@@ -206,7 +211,7 @@ function EarthWatchBackground() {
         const H = fx.height;
         ctx.clearRect(0, 0, W, H);
         ctx.globalCompositeOperation = "lighter";
-        const u = PR * mapK; // gezegen yarıçapı (px)
+        const u = EA * mapK; // gezegen yarıçapı (px)
         const lw = Math.max(1, u / 600);
 
         // yörüngeler ve uydular
@@ -325,7 +330,8 @@ function EarthWatchBackground() {
   return (
     <>
       <picture>
-        <source media="(max-width: 767px)" srcSet="/backgrounds/ion-yorunge-mobile.webp" />
+        {/* dikey ekranlar (telefon ve dikey tablet) dikey kesiti alır */}
+        <source media="(orientation: portrait)" srcSet="/backgrounds/ion-yorunge-mobile.webp" />
         <img
           ref={imgRef}
           src="/backgrounds/ion-yorunge-desktop.webp"
@@ -336,10 +342,11 @@ function EarthWatchBackground() {
           className="absolute inset-0 h-full w-full object-cover"
         />
       </picture>
+      {/* efekt tuvali: siyah zemin üzerinde yalnızca ışık; "screen" ile görselin üstüne biner (görsel hep net) */}
       <canvas
         ref={canvasRef}
         className="absolute inset-0 h-full w-full transition-opacity duration-700"
-        style={{ opacity: live ? 1 : 0 }}
+        style={{ opacity: live ? 1 : 0, mixBlendMode: "screen" }}
         aria-hidden="true"
       />
       <canvas

@@ -13,7 +13,11 @@ Kullanıcının yüklediği gezegen görseli: sol üstten aydınlanan, gece tara
 | `ion-yorunge-desktop.webp`, `ion-yorunge-mobile.webp` | Kullanıcı tarafından sağlandı. Orijinal dosya adı `wallpapersden.com_k-planet-earth_3840x2160.jpg`; bir duvar kâğıdı sitesinden (wallpapersden.com) indirilmiş. Sanatçısı bilinmiyor. | **Belirsiz.** Duvar kâğıdı siteleri genellikle kullanım izni vermez. Canlıya almadan önce kaynağı bulunup izin doğrulanmalı ya da lisansı açık bir görselle değiştirilmeli. |
 
 ## Animasyon (`components/EarthWatchBackground.tsx`, shader `components/earthWatchShader.ts`)
-Görsel sabittir: büyümez, kaymaz. Efektler görselden ölçülen gezegene oturur: merkez (2542, 1324) px, yarıçap 918 px. Güneş yönü, gündüz/gece sınırı görseldekiyle örtüşecek biçimde ölçüldü.
+Görsel sabittir: büyümez, kaymaz. Gezegen görselde tam daire değil, hafif elipstir. Kenarından 183 noktaya elips oturtuldu (ortalama sapma ~2,4 px): merkez (2570.8, 1331.6) px, yarı eksenler 945.2 / 911.8 px, büyük eksen 20.3° eğik. Shader ve uydu katmanı aynı elipsi kullanır. Güneş yönü, gündüz/gece sınırı görseldekiyle örtüşecek biçimde ölçüldü.
+
+**Netlik:** görseli WebGL değil tarayıcı çizer (`<img>`, tam çözünürlük). Shader yalnızca siyah zemin üzerine ışık efektlerini üretir ve tuval CSS `mix-blend-mode: screen` ile görselin üstüne biner. Performans için efekt çözünürlüğü düşse bile görsel her ekranda keskin kalır.
+
+**Ekran oranları:** yatay ekranlar (masaüstü, ultra geniş, yatay tablet) 3840×2160 görseli; dikey ekranlar (telefon, dikey tablet) `(orientation: portrait)` ile dikey kesiti alır. Masaüstü 1440×900, ultra geniş 2560×1080, yatay tablet 1024×768, dikey tablet 820×1180 ve telefon 390×844 ekranlarında denendi.
 
 **WebGL katmanı (görselin kendi ışığı):**
 - **Şehir ışıkları:** gece tarafında kıtalara ve kümelere dağılmış altın rengi ışıklar, tek tek titreşir. Aralarında yanıp sönen ION mavisi düğümler var.
@@ -25,7 +29,7 @@ Görsel sabittir: büyümez, kaymaz. Efektler görselden ölçülen gezegene otu
 **2B katman (uydular):**
 - **Uydular:** gezegenin çevresinde üç eğik yörüngede, farklı hız ve yönlerde dönen beş uydu ışığı; yanıp sönen seyir ışıkları var. Gezegenin arkasına geçince kaybolurlar. Yörünge çizgisi, iz ya da halka çizilmez.
 - Kuzey ışıkları, gezegen çevresindeki mavi atmosfer aurası, veri yayları, yörünge çizgileri, uydu izleri ve sinyal halkaları kullanıcı isteğiyle kaldırıldı.
-- Görselde gezegenin gece tarafı ince, karanlık bir atmosfer bandıyla ölçülen çemberden ~%6 dışarı taşar. Efektlerin gezegen sınırı o tarafta bu banda kadar genişletildi; şehir ışıkları kenara kadar uzanır, uydular tam bu sınırın arkasında gizlenir. Gezegenin kenar görünümü görselin kendisidir.
+- Şehir ışıkları gezegenin dış halkasında yumuşakça söner: kürenin kenarında perspektifle sıkışan ışıklar kenar boyunca çizgi gibi görünmesin. Gezegenin kenar görünümü görselin kendisidir.
 - Logonun arkasında hafif bir karartma var (aydınlık bulutların önünde okunurluk). Kaydırınca arka plan en fazla %45 kararır.
 
 ### Performans ve yedekler
