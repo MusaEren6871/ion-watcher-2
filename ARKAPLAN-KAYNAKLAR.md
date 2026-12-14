@@ -1,8 +1,41 @@
-# Arka Plan Seçeneği 2 — Yörüngeden Gezegen (Watcher)
+# Arka Plan Seçeneği 2 — Yörüngeden Gezegen (ION WAF / ONE tarzı)
 
 **Kaynak:** Kopya `ION-Watcher/ionwatcher-net-main/ionwatcher-net-main` projesinden alındı (orijinal değiştirilmedi).
 
+Elimizdeki görseller arasından WAF/ONE diline en uyan dördü seçildi; 2. seçenek yörüngeden gezegen.
+
 ## Görsel
+Kullanıcının yüklediği gezegen görseli: sol üstten aydınlanan, gece tarafı sağ altta kalan büyük bir gezegen ve solda küçük bir ay (3840×2160).
+- `public/backgrounds/ion-yorunge-desktop.webp` (3840×2160), `public/backgrounds/ion-yorunge-mobile.webp` (logo ekseninde 1215×2160 dikey kesit, 1080×1920).
+- Orijinal JPG siteye dahil değil: `Web/ARKAPLAN-GORSELLER/secenek2-gezegen-orijinal.jpg`.
+
+| Dosya | Kaynak | Lisans |
+|---|---|---|
+| `ion-yorunge-desktop.webp`, `ion-yorunge-mobile.webp` | Kullanıcı tarafından sağlandı. Orijinal dosya adı `wallpapersden.com_k-planet-earth_3840x2160.jpg`; bir duvar kâğıdı sitesinden (wallpapersden.com) indirilmiş. Sanatçısı bilinmiyor. | **Belirsiz.** Duvar kâğıdı siteleri genellikle kullanım izni vermez. Canlıya almadan önce kaynağı bulunup izin doğrulanmalı ya da lisansı açık bir görselle değiştirilmeli. |
+
+## Animasyon (sahne `components/sceneEarth.ts`)
+Gezegen görselde hafif elips: kenardan 183 noktaya oturtuldu (ortalama sapma ~2,4 px): merkez (2570.8, 1331.6) px, yarı eksenler 945.2 / 911.8 px, büyük eksen 20.3° eğik. Güneş yönü, gündüz/gece sınırı görseldekiyle örtüşecek biçimde ölçüldü.
+- **Bulutlar akar (akış katmanı):** gündüz tarafında görselin kendi bulutları gezegenin dönüşüyle yavaşça kayar (kenara ve gece tarafına dokunulmaz).
+- **Işık:** gece tarafında titreşen şehir ışıkları (kenarda yumuşakça söner) ve ION mavisi düğümler, bulut içi şimşekler, aydınlık kenarda doğan güneşin ışın patlaması, eğik yörüngelerde dönen beş uydu ışığı (gezegenin arkasına geçince gizlenir; yörünge çizgisi, iz ya da halka yok), yıldız parıltısı, ay ışıltısı, kayan yıldız.
+- Kuzey ışıkları, mavi atmosfer aurası, veri yayları, yörünge çizgileri, uydu izleri ve sinyal halkaları kullanıcı isteğiyle kaldırıldı.
+- Logonun arkasında hafif karartma (aydınlık bulutların önünde okunurluk).
+
+## Ortak yapı (ION WAF ve ION ONE ile aynı yöntem)
+Dört seçenek, waf.ion.net.tr ve one.ion.net.tr örnek alınarak aynı kalite ve dille yeniden düzenlendi: logonun arkasında ortalanmış, fotoğraf gerçekliğinde tek bir uzay sahnesi; üstünde ızgara, HUD ya da arayüz öğesi yok; hareketi görselin KENDİ malzemesi yapar (WAF'ta kara deliğin diski akar, ONE'da galaksinin kolları döner).
+- **Görsel** sabittir (büyümez, kaymaz) ve tarayıcı tarafından tam çözünürlükte çizilir (`<img>`): her ekranda net.
+- **Akış katmanı** (WebGL, normal karışım, önçarpımlı alfa): yalnızca hareket eden bölgede görselin kendi malzemesini akıtır; iki evreli akış haritasıyla doku uzayıp kopmaz. Bölge dışında saydamdır.
+- **Işık katmanı** (WebGL, CSS `mix-blend-mode: screen`): yalnızca ışık ekler (yıldız parıltısı, parlamalar, ışıklar).
+- Kod: `components/PhotoMotionBackground.tsx` (ortak bileşen), `components/photoMotion.ts` (ortak shader başlangıcı), sahne `components/scene*.ts`. Dört kopyada ortak dosyalar aynıdır.
+- **Ekran oranları:** yatay ekranlar (masaüstü, ultra geniş, yatay tablet) geniş görseli, dikey ekranlar (telefon, dikey tablet) `(orientation: portrait)` ile dikey kesiti alır. Masaüstü 1440×900, ultra geniş 2560×1080, yatay tablet 1024×768, dikey tablet 820×1180 ve telefon 390×844 ekranlarında denendi.
+- **Performans:** 60 fps hedefli; çözünürlük en fazla 2x cihaz piksel oranı ve ~2,6 MP. Kare hızı tutmazsa önce efekt çözünürlüğü yarıya kadar iner (görsel etkilenmez), sonra 30 fps'e geçilir. Sekme gizliyken çizim durur, WebGL bağlamı kaybolursa yalnızca görsel kalır.
+- `prefers-reduced-motion` açıksa ya da WebGL yoksa yalnızca görsel gösterilir. Kaydırınca okunurluk için arka plan kararır.
+
+## Önceki seçenek tasarımları
+Dosyalar duruyor; dönmek için `components/HeroSection.tsx` içindeki bileşeni değiştirmek yeterli.
+
+## Yörüngeden Gezegen, önceki sürüm (yalnızca ışık katmanı) — `EarthWatchBackground.tsx`
+
+### Görsel
 Kullanıcının yüklediği gezegen görseli: sol üstten aydınlanan, gece tarafı sağ altta kalan büyük bir gezegen ve solda küçük bir ay (3840×2160).
 - `public/backgrounds/ion-yorunge-desktop.webp`: 3840×2160, WebP q88 (~204 KB).
 - `public/backgrounds/ion-yorunge-mobile.webp`: logo ekseninde 1215×2160 dikey kesit, 1080×1920, WebP q86 (~96 KB).
@@ -12,7 +45,7 @@ Kullanıcının yüklediği gezegen görseli: sol üstten aydınlanan, gece tara
 |---|---|---|
 | `ion-yorunge-desktop.webp`, `ion-yorunge-mobile.webp` | Kullanıcı tarafından sağlandı. Orijinal dosya adı `wallpapersden.com_k-planet-earth_3840x2160.jpg`; bir duvar kâğıdı sitesinden (wallpapersden.com) indirilmiş. Sanatçısı bilinmiyor. | **Belirsiz.** Duvar kâğıdı siteleri genellikle kullanım izni vermez. Canlıya almadan önce kaynağı bulunup izin doğrulanmalı ya da lisansı açık bir görselle değiştirilmeli. |
 
-## Animasyon (`components/EarthWatchBackground.tsx`, shader `components/earthWatchShader.ts`)
+### Animasyon (`components/EarthWatchBackground.tsx`, shader `components/earthWatchShader.ts`)
 Görsel sabittir: büyümez, kaymaz. Gezegen görselde tam daire değil, hafif elipstir. Kenarından 183 noktaya elips oturtuldu (ortalama sapma ~2,4 px): merkez (2570.8, 1331.6) px, yarı eksenler 945.2 / 911.8 px, büyük eksen 20.3° eğik. Shader ve uydu katmanı aynı elipsi kullanır. Güneş yönü, gündüz/gece sınırı görseldekiyle örtüşecek biçimde ölçüldü.
 
 **Netlik:** görseli WebGL değil tarayıcı çizer (`<img>`, tam çözünürlük). Shader yalnızca siyah zemin üzerine ışık efektlerini üretir ve tuval CSS `mix-blend-mode: screen` ile görselin üstüne biner. Performans için efekt çözünürlüğü düşse bile görsel her ekranda keskin kalır.
@@ -32,12 +65,9 @@ Görsel sabittir: büyümez, kaymaz. Gezegen görselde tam daire değil, hafif e
 - Şehir ışıkları gezegenin dış halkasında yumuşakça söner: kürenin kenarında perspektifle sıkışan ışıklar kenar boyunca çizgi gibi görünmesin. Gezegenin kenar görünümü görselin kendisidir.
 - Logonun arkasında hafif bir karartma var (aydınlık bulutların önünde okunurluk). Kaydırınca arka plan en fazla %45 kararır.
 
-### Performans ve yedekler
+#### Performans ve yedekler
 - WebGL, 60 fps hedefli. Çözünürlük cihaz piksel oranına göre (en fazla 2x, en fazla ~2,6 MP). Kare hızı tutmazsa önce çözünürlük yarıya kadar iner, sonra 30 fps'e geçilir. Sekme gizliyken çizim durur.
 - Görsel hemen gösterilir, animasyon yüklenince üstüne yumuşakça geçer. `prefers-reduced-motion` açıksa ya da WebGL yoksa yalnızca görsel gösterilir.
-
-## Önceki 2. seçenek tasarımları
-Dosyalar duruyor; dönmek için `components/HeroSection.tsx` içindeki bileşeni değiştirmek yeterli. Sayfa sonundaki iletişim bölümü düzenlemesi tüm tasarımlarda geçerli.
 
 ## Reaktör Tüneli (kaydırmayla çalışır) — `CoreTunnelBackground.tsx`
 
