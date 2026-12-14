@@ -33,7 +33,7 @@ vec4 flow(vec2 px, float t){
   float m = smoothstep(-.1, .25, dot(n, L))*smoothstep(.985, .93, r);
   if (m <= 0.) return vec4(0.);
   // dönüşle kayan bulutlar: küre üzerinde hız (ekseni çevreleyen), ekrana izdüşümü
-  vec3 v3 = cross(AXIS, n)*.0068;
+  vec3 v3 = cross(AXIS, n)*.011;
   vec2 v = pVecToPx(vec2(v3.x, -v3.y));
   return vec4(flowImg(px, v, t, 5., n3(vec3(px/300., 2.3))), m);
 }
