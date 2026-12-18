@@ -5,10 +5,9 @@
  * gezegen elipsi merkez (1918.5, 1171.8) px, yarı eksenler 519.8 / 468.1 px (kenardan 98 noktaya oturtuldu,
  * ortalama sapma ~1 px); halka düzlemi aynı merkezde, eksen oranı ~0,32; ana halkalar ~600-1230 px,
  * E halkası ~2300 px'e kadar.
- *  - akış: halkalar ve E halkası kendi düzleminde Kepler hızlarıyla döner (içeride hızlı); gezegene ve
- *    yıldızlara dokunulmaz
- *  - ışık: gezegenin parlak kenarında yavaş nabız, halkalar boyunca dolaşan ışık, E halkasının nefes alması,
- *    yıldızların (ve görseldeki uzak Dünya noktasının) parıltısı, seyrek kayan yıldız
+ *  - akış katmanı ve yapay ışıklar kullanılmaz (halka boyunca dolaşan ışık, kenar nabzı gibi efektler yapay
+ *    duruyordu; akış halkaların ince çizgilerini yumuşatıyordu). Görsel her yerde tam çözünürlükte, net.
+ *  - ışık: yalnızca görseldeki yıldızların (ve uzak Dünya noktasının) parıltısı ve seyrek kayan yıldız
  */
 
 import { PM_PRELUDE } from "@/components/photoMotion";
@@ -26,32 +25,14 @@ vec2 ringRT(vec2 px){
 }
 float planetR(vec2 px){ return length((px - PC)/PAB); }
 
-vec4 flow(vec2 px, float t){
-  float rp = planetR(px);
-  vec2 rt = ringRT(px);
-  float R = rt.x, th = rt.y;
-  float m = smoothstep(1.015, 1.05, rp)*smoothstep(560., 640., R)*smoothstep(2700., 2350., R);
-  m *= 1. - starMask(px, .04, .15);
-  if (m <= 0.) return vec4(0.);
-  vec2 v = vec2(-sin(th), Q*cos(th))*370./sqrt(max(R, 600.));
-  return vec4(flowImg(px, v, t, 4., n3(vec3(px/300., 1.3))), m);
-}
+// akış yok: halkaların ince çizgileri her yerde net kalır
+vec4 flow(vec2 px, float t){ return vec4(0.); }
 
 vec3 light(vec2 px, float t){
   vec3 c = img(px);
   vec3 fx = vec3(0.);
   float rp = planetR(px);
-  vec2 rt = ringRT(px);
-  float R = rt.x, th = rt.y;
   float outside = smoothstep(1.01, 1.04, rp);
-  // gezegenin ince parlak kenarı: yavaş nabız
-  fx += c*exp(-pow((rp - 1.)/.008, 2.))*(.3 + .45*(.5 + .5*sin(t*.8)));
-  // halkalar boyunca dolaşan ışık
-  float rings = smoothstep(600., 700., R)*smoothstep(1240., 1180., R)*outside;
-  float hot = pow(.5 + .5*cos(th - t*.3), 30.);
-  fx += c*rings*(hot*.6 + .04*(.5 + .5*sin(R*.06 - t*1.2)));
-  // E halkasının nefes alması
-  fx += c*smoothstep(1250., 1500., R)*smoothstep(2700., 2100., R)*(.08 + .09*sin(t*.5 + th*2.));
   // yıldız parıltısı
   float st = starMask(px, .04, .2)*outside;
   vec2 cell = floor(px/8.);

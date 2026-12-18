@@ -16,8 +16,8 @@ Cassini'nin 19 Temmuz 2013'te çektiği "The Day the Earth Smiled": güneş Sat�
 
 ## Animasyon (sahne `components/sceneSaturn.ts`)
 Ölçüler 3840×2160 ölçeğinde: gezegen elipsi merkez (1918.5, 1171.8) px, yarı eksenler 519.8 / 468.1 px (parlak kenardan 98 noktaya oturtuldu, ortalama sapma ~1 px); halka düzlemi aynı merkezde, eksen oranı ~0,32; ana halkalar ~600-1230 px, E halkası ~2300 px'e kadar.
-- **Halkalar döner (akış katmanı):** halkalar ve E halkası kendi düzleminde Kepler hızlarıyla döner (içeride hızlı). Gezegene ve yıldızlara dokunulmaz.
-- **Işık:** gezegenin ince parlak kenarında yavaş nabız, halkalar boyunca dolaşan ışık, E halkasının nefes alması, yıldızların (ve uzak Dünya noktasının) parıltısı, seyrek kayan yıldız.
+- **Sade ve gerçekçi:** ilk sürümdeki halka boyunca dolaşan ışık, kenar nabzı ve E halkasının nefes alması yapay ("yapay zekâ işi gibi") bulunduğu için kaldırıldı. Halkaların dönüşü (akış katmanı) de kaldırıldı: halkalar zaten her yönde aynı göründüğü için hareketi neredeyse görünmüyor, ama çapraz geçiş halkaların ince çizgilerini yumuşatıyordu. Görsel her yerde tarayıcının çizdiği tam çözünürlükte, net.
+- **Işık:** yalnızca görseldeki yıldızların (ve uzak Dünya noktasının) parıltısı ve seyrek kayan yıldız.
 
 ## Ortak yapı (ION WAF ve ION ONE ile aynı yöntem)
 Dört seçenek, waf.ion.net.tr ve one.ion.net.tr örnek alınarak aynı kalite ve dille yeniden düzenlendi: logonun arkasında ortalanmış, fotoğraf gerçekliğinde tek bir uzay sahnesi; üstünde ızgara, HUD ya da arayüz öğesi yok; hareketi görselin KENDİ malzemesi yapar (WAF'ta kara deliğin diski akar, ONE'da galaksinin kolları döner).
