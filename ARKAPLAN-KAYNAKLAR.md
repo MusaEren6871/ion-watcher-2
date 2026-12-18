@@ -1,23 +1,23 @@
-# Arka Plan Seçeneği 2 — Satürn, Arkadan Aydınlık (ION WAF / ONE tarzı, NASA)
+# Arka Plan Seçeneği 2 — Sombrero Galaksisi (Hubble, tam net)
 
 **Kaynak:** Kopya `ION-Watcher/ionwatcher-net-main/ionwatcher-net-main` projesinden alındı (orijinal değiştirilmedi).
 
-İkili kara delik tasarımı beğenilmedi; lisansı açık adaylardan (`Web/ARKAPLAN-GORSELLER/adaylar/`, aday 2-1) Satürn seçildi. Logonun tam arkasında tek, net bir konu; çevresi koyu, dıştaki E halkası mavi.
+Satürn tasarımı da beğenilmedi; farklı bir görsel istendi. Çözünürlüğü çok yüksek, konusu tam ortada ve siyah fonda olan Hubble'ın Sombrero Galaksisi seçildi. (Webb'in geniş açılı Jüpiter görseli de denendi; gezegen görselin sağ kenarına yaslı olduğu için ortalanamadı.)
 
 ## Görsel
-Cassini'nin 19 Temmuz 2013'te çektiği "The Day the Earth Smiled": güneş Satürn'ün arkasında, karanlık gezegenin ince parlak kenarı, halkalar ve dışta mavi E halkası (görselde uzakta Dünya da küçük bir nokta olarak var).
-- Kaynak: [PIA17172, NASA Photojournal](https://photojournal.jpl.nasa.gov/catalog/PIA17172) (asıl 9000×3500).
-- `public/backgrounds/ion-saturn-desktop.webp`: Satürn'ü ortalayan 6222×3500 kesit, 3840×2160, WebP q90 (~161 KB).
-- `public/backgrounds/ion-saturn-mobile.webp`: asıl görselden 1969×3500 dikey kesit, 1080×1920 (~47 KB).
+Sombrero Galaksisi, M104: kenardan görülen galaksi; parlak çekirdek ve hale, önünden geçen koyu toz şeridi.
+- Kaynak: [opo0328a, ESA/Hubble](https://esahubble.org/images/opo0328a/) (asıl 11472×6429, 2003).
+- `public/backgrounds/ion-sombrero-desktop.webp`: çekirdeği ortalayan 11429×6429 (16:9) kesit, 3840×2160, WebP q84 (~709 KB).
+- `public/backgrounds/ion-sombrero-mobile.webp`: çekirdek ortada 3616×6429 dikey kesit, 1080×1920, WebP q88 (~274 KB).
 
 | Dosya | Kaynak / kredi | Lisans |
 |---|---|---|
-| `ion-saturn-desktop.webp`, `ion-saturn-mobile.webp` | NASA/JPL-Caltech/Space Science Institute | NASA içeriği ABD'de genelde telif kapsamında değildir ([NASA görsel ve medya kullanım kuralları](https://www.nasa.gov/nasa-brand-center/images-and-media/)); NASA logosu kullanılmaz ve NASA'nın onayı ima edilmez. Kredi satırı yazılması önerilir. |
+| `ion-sombrero-desktop.webp`, `ion-sombrero-mobile.webp` | NASA and The Hubble Heritage Team (STScI/AURA) | CC BY 4.0 (ESA/Hubble görselleri) ve NASA kullanım kuralları: ücretsiz, ticari kullanım serbest; kredi satırı görünür biçimde yazılmalı. NASA logosu kullanılmaz, onay ima edilmez. |
 
-## Animasyon (sahne `components/sceneSaturn.ts`)
-Ölçüler 3840×2160 ölçeğinde: gezegen elipsi merkez (1918.5, 1171.8) px, yarı eksenler 519.8 / 468.1 px (parlak kenardan 98 noktaya oturtuldu, ortalama sapma ~1 px); halka düzlemi aynı merkezde, eksen oranı ~0,32; ana halkalar ~600-1230 px, E halkası ~2300 px'e kadar.
-- **Sade ve gerçekçi:** ilk sürümdeki halka boyunca dolaşan ışık, kenar nabzı ve E halkasının nefes alması yapay ("yapay zekâ işi gibi") bulunduğu için kaldırıldı. Halkaların dönüşü (akış katmanı) de kaldırıldı: halkalar zaten her yönde aynı göründüğü için hareketi neredeyse görünmüyor, ama çapraz geçiş halkaların ince çizgilerini yumuşatıyordu. Görsel her yerde tarayıcının çizdiği tam çözünürlükte, net.
-- **Işık:** yalnızca görseldeki yıldızların (ve uzak Dünya noktasının) parıltısı ve seyrek kayan yıldız.
+## Animasyon (sahne `components/sceneSombrero.ts`)
+Ölçüler 3840×2160 ölçeğinde: çekirdek (1914, 1070) px; disk ~6-7° sağa aşağı eğik.
+- **Net:** akış katmanı kullanılmaz; toz şeridindeki ince ayrıntı akıtılınca yumuşuyordu. Görsel her yerde tarayıcının çizdiği tam çözünürlükte.
+- **Işık (çok hafif, yalnızca görselin kendi ışığından):** çekirdeğin ve halenin yavaş nefes alması, yıldızların parıltısı, seyrek kayan yıldız. Dolaşan ışık, halka ya da dalga yok.
 
 ## Ortak yapı (ION WAF ve ION ONE ile aynı yöntem)
 Dört seçenek, waf.ion.net.tr ve one.ion.net.tr örnek alınarak aynı kalite ve dille yeniden düzenlendi: logonun arkasında ortalanmış, fotoğraf gerçekliğinde tek bir uzay sahnesi; üstünde ızgara, HUD ya da arayüz öğesi yok; hareketi görselin KENDİ malzemesi yapar (WAF'ta kara deliğin diski akar, ONE'da galaksinin kolları döner).
@@ -31,6 +31,25 @@ Dört seçenek, waf.ion.net.tr ve one.ion.net.tr örnek alınarak aynı kalite v
 
 ## Önceki seçenek tasarımları
 Dosyalar duruyor; dönmek için `components/HeroSection.tsx` içindeki bileşeni değiştirmek yeterli.
+
+## Satürn, Arkadan Aydınlık — `sceneSaturn.ts`
+
+İkili kara delik tasarımı beğenilmedi; lisansı açık adaylardan (`Web/ARKAPLAN-GORSELLER/adaylar/`, aday 2-1) Satürn seçildi. Logonun tam arkasında tek, net bir konu; çevresi koyu, dıştaki E halkası mavi.
+
+### Görsel
+Cassini'nin 19 Temmuz 2013'te çektiği "The Day the Earth Smiled": güneş Satürn'ün arkasında, karanlık gezegenin ince parlak kenarı, halkalar ve dışta mavi E halkası (görselde uzakta Dünya da küçük bir nokta olarak var).
+- Kaynak: [PIA17172, NASA Photojournal](https://photojournal.jpl.nasa.gov/catalog/PIA17172) (asıl 9000×3500).
+- `public/backgrounds/ion-saturn-desktop.webp`: Satürn'ü ortalayan 6222×3500 kesit, 3840×2160, WebP q90 (~161 KB).
+- `public/backgrounds/ion-saturn-mobile.webp`: asıl görselden 1969×3500 dikey kesit, 1080×1920 (~47 KB).
+
+| Dosya | Kaynak / kredi | Lisans |
+|---|---|---|
+| `ion-saturn-desktop.webp`, `ion-saturn-mobile.webp` | NASA/JPL-Caltech/Space Science Institute | NASA içeriği ABD'de genelde telif kapsamında değildir ([NASA görsel ve medya kullanım kuralları](https://www.nasa.gov/nasa-brand-center/images-and-media/)); NASA logosu kullanılmaz ve NASA'nın onayı ima edilmez. Kredi satırı yazılması önerilir. |
+
+### Animasyon (sahne `components/sceneSaturn.ts`)
+Ölçüler 3840×2160 ölçeğinde: gezegen elipsi merkez (1918.5, 1171.8) px, yarı eksenler 519.8 / 468.1 px (parlak kenardan 98 noktaya oturtuldu, ortalama sapma ~1 px); halka düzlemi aynı merkezde, eksen oranı ~0,32; ana halkalar ~600-1230 px, E halkası ~2300 px'e kadar.
+- **Sade ve gerçekçi:** ilk sürümdeki halka boyunca dolaşan ışık, kenar nabzı ve E halkasının nefes alması yapay ("yapay zekâ işi gibi") bulunduğu için kaldırıldı. Halkaların dönüşü (akış katmanı) de kaldırıldı: halkalar zaten her yönde aynı göründüğü için hareketi neredeyse görünmüyor, ama çapraz geçiş halkaların ince çizgilerini yumuşatıyordu. Görsel her yerde tarayıcının çizdiği tam çözünürlükte, net.
+- **Işık:** yalnızca görseldeki yıldızların (ve uzak Dünya noktasının) parıltısı ve seyrek kayan yıldız.
 
 ## İkili Süper Kütleli Kara Delik — `sceneBinary.ts`
 
