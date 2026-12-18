@@ -15,8 +15,10 @@ Sombrero beğenilmedi ("illa NASA'dan almaya gerek yok; renk temasına uysun, g�
 | `ion-okyanus-desktop.webp`, `ion-okyanus-mobile.webp` | Javier Miranda (@nuvaproductions), Unsplash | [Unsplash Lisansı](https://unsplash.com/license): ücretsiz, ticari kullanım serbest, kredi zorunlu değil (verilmesi önerilir). Görsel olduğu gibi ayrı bir stok/duvar kâğıdı ürünü olarak satılamaz. |
 
 ## Animasyon (sahne `components/sceneOcean.ts`)
-Ölçüler 3840×2160 ölçeğinde: gezegen merkezi (1941.6, 1041.3) px, yarıçap 687.3 px (aydınlık kenardan 86 noktaya oturtuldu, ortalama sapma <1 px); uydu ~(2331, 1399) px.
-- **Net:** akış katmanı kullanılmaz; görsel her yerde tarayıcının çizdiği tam çözünürlükte.
+Ölçüler 3840×2160 ölçeğinde: gezegen merkezi (1941.6, 1041.3) px, yarıçap 687.3 px (aydınlık kenardan 86 noktaya oturtuldu, ortalama sapma <1 px); uydu merkezi (2350.6, 1434.9) px, yarıçap 47.8 px (aydınlık kenarından oturtuldu), gezegenin gece tarafının önünde.
+- **Okyanus akıntıları (akış katmanı):** gezegen yüzeyi yerinde, yavaşça dalgalanır (birkaç piksel; kenara doğru sıfırlanır, gezegenin dış çizgisi oynamaz).
+- **Uydu yörüngede:** ekrana göre 10° dönük, 1050 px yarıçaplı, ~70° eğik yörüngede 80 sn'de bir tur atar. Önden geçerken gezegenin önünde, arkadan geçerken arkasında kalır; yakındayken biraz büyür. Sayfa açıldığında görseldeki yerinde başlar; asıl yeri gece tarafının rengiyle örtülür.
+- **Netlik:** önceki sürümlerdeki bulanıklık, akışın görseli iki kayık kopya arasında çapraz geçişle akıtmasındandı. Burada her piksel tek örnekle alınır (kopya bindirme yok) ve çift yeniden örneklemenin yumuşatmasını gidermek için hafif keskinleştirilir; ölçümde statik görselle aynı netlik.
 - **Işık (çok hafif, yalnızca görselin kendi ışığından):** atmosfer kenarının yavaş nefes alması, yıldızların parıltısı, seyrek kayan yıldız. Dolaşan ışık, halka ya da dalga yok.
 
 ## Ortak yapı (ION WAF ve ION ONE ile aynı yöntem)

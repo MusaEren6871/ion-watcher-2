@@ -2,10 +2,14 @@
  * Sahne: Okyanus gezegeni ("Ocean world", Javier Miranda / Unsplash, 3840x2160 3B render).
  * Mavi bir gezegen tam ortada, yanında küçük bir uydu; arkada koyu lacivert, yıldızlı gök. Renkleri ION mavisinde.
  * Ölçüler görselin kendi ölçeğinde (3840x2160): gezegen merkezi (1941.6, 1041.3) px, yarıçap 687.3 px
- * (aydınlık kenardan 86 noktaya oturtuldu, ortalama sapma <1 px); uydu ~(2331, 1399) px.
- *  - akış katmanı kullanılmaz: görsel her yerde tarayıcının çizdiği tam çözünürlükte, net kalır
- *  - ışık (çok hafif, yalnızca görselin kendi ışığından): gezegenin atmosfer kenarının yavaş nefes alması,
- *    yıldızların parıltısı, seyrek kayan yıldız
+ * (aydınlık kenardan 86 noktaya oturtuldu, ortalama sapma <1 px); uydu merkezi (2350.6, 1434.9) px,
+ * yarıçap 47.8 px (aydınlık kenarından oturtuldu), gezegenin gece tarafının önünde.
+ *  - akış (tek örnek, çapraz geçiş yok, görsel net kalır):
+ *    · okyanus akıntıları: gezegen yüzeyi yavaş, yerinde dalgalanır (birkaç piksel; kenara doğru sıfırlanır)
+ *    · uydu yörüngede: 10° eğik, 1050 px yarıçaplı, ekrana göre ~70° eğik yörüngede 80 sn'de bir tur atar;
+ *      önden geçerken gezegenin önünde, arkadan geçerken gezegenin arkasında kalır, yakındayken biraz büyür.
+ *      Sayfa açıldığında görseldeki yerinde başlar; asıl yeri gece tarafının rengiyle örtülür.
+ *  - ışık (çok hafif): atmosfer kenarının yavaş nefes alması, yıldız parıltısı, seyrek kayan yıldız
  */
 
 import { PM_PRELUDE } from "@/components/photoMotion";
@@ -14,8 +18,62 @@ import type { Scene } from "@/components/PhotoMotionBackground";
 const FRAG = PM_PRELUDE + `
 const vec2 PC = vec2(1941.6, 1041.3);
 const float PR = 687.3;
+const vec2 M0 = vec2(2350.6, 1434.9);
+const float MR = 47.8;
+// yörünge: ekran düzleminde 10° dönük elips, yarıçap 1050, eğim cos i = .337; başlangıç açısı phi0
+const float ORB = 1050.;
+const float COSI = .337;
+const float PHI0 = 1.1055;
+const float TH = .17453;
+const float PER = 80.;
+const float SHARP = 1.1;
 
-vec4 flow(vec2 px, float t){ return vec4(0.); }
+// keskin örnek: doku ekran boyutuna yakın olduğundan çift yeniden örnekleme yumuşatır; hafif keskinleştirme
+vec3 imgS(vec2 p){
+  vec2 tx = uImgSize*uCrop.zw/uTex;
+  vec3 c = img(p);
+  vec3 n = (img(p + vec2(tx.x, 0.)) + img(p - vec2(tx.x, 0.)) + img(p + vec2(0., tx.y)) + img(p - vec2(0., tx.y)))*.25;
+  return clamp(c + SHARP*(c - n), 0., 1.);
+}
+
+// uydunun asıl yeri silinmiş görsel (yerine hemen dışındaki gece tarafı rengi)
+vec3 base(vec2 p){
+  vec2 d = p - M0;
+  float l = length(d);
+  if (l < MR + 5.) return img(M0 + d/max(l, .001)*(MR + 10.));
+  return imgS(p);
+}
+
+vec4 flow(vec2 px, float t){
+  float r = length(px - PC)/PR;
+  vec3 col = vec3(0.);
+  float a = 0.;
+  // okyanus akıntıları: yerinde, yavaş dalgalanma (tek örnek)
+  if (r < 1.) {
+    float fz = sqrt(max(1. - r*r, 0.));
+    vec3 q = vec3(px/260., t*.045);
+    vec2 d = (vec2(fbm3(q), fbm3(q + vec3(17.3, 5.1, 0.))) - .5)*16.*fz;
+    col = base(px + d);
+    a = smoothstep(.995, .975, r);
+  }
+  // uydunun asıl yeri
+  float l0 = length(px - M0);
+  if (l0 < MR + 6.) { col = base(px); a = 1.; }
+  // yörüngedeki uydu
+  float ph = PHI0 + 6.2832*(t - 6.)/PER;
+  vec2 e = vec2(ORB*cos(ph), ORB*sin(ph)*COSI);
+  vec2 M = PC + vec2(e.x*cos(TH) - e.y*sin(TH), e.x*sin(TH) + e.y*cos(TH));
+  float sc = 1. + .12*(sin(ph) - sin(PHI0));
+  float lm = length(px - M);
+  float inM = smoothstep(MR*sc + .8, MR*sc - .8, lm);
+  float front = step(0., sin(ph));
+  inM *= max(front, smoothstep(1., 1.004, r));
+  if (inM > 0.) {
+    col = mix(col*a, imgS(M0 + (px - M)/sc), inM)/max(mix(a, 1., inM), .001);
+    a = mix(a, 1., inM);
+  }
+  return vec4(col, a);
+}
 
 vec3 light(vec2 px, float t){
   vec3 c = img(px);
