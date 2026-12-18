@@ -1,24 +1,22 @@
-# Arka Plan Seçeneği 2 — Yörüngeden Gezegen (ION WAF / ONE tarzı)
+# Arka Plan Seçeneği 2 — İkili Süper Kütleli Kara Delik (ION WAF tarzı, NASA)
 
 **Kaynak:** Kopya `ION-Watcher/ionwatcher-net-main/ionwatcher-net-main` projesinden alındı (orijinal değiştirilmedi).
 
-Elimizdeki görseller arasından WAF/ONE diline en uyan dördü seçildi; 2. seçenek yörüngeden gezegen.
+Lisansı açık kaynaklardan (NASA, ESA/Webb) toplanan adaylardan seçildi (`Web/ARKAPLAN-GORSELLER/adaylar/`, aday 3-3). Renkleri ION mavisine yakın.
 
 ## Görsel
-Kullanıcının yüklediği gezegen görseli: sol üstten aydınlanan, gece tarafı sağ altta kalan büyük bir gezegen ve solda küçük bir ay (3840×2160).
-- `public/backgrounds/ion-yorunge-desktop.webp` (3840×2160), `public/backgrounds/ion-yorunge-mobile.webp` (logo ekseninde 1215×2160 dikey kesit, 1080×1920).
-- Orijinal JPG siteye dahil değil: `Web/ARKAPLAN-GORSELLER/secenek2-gezegen-orijinal.jpg`.
+NASA Goddard'ın ikili süper kütleli kara delik simülasyonu: birleşmeye 40 tur kalmış iki kara delik, çevrelerindeki küçük diskler ve ortak gaz diski, 72° eğik açıdan.
+- Kaynak: [Supermassive Black Hole Binary Simulation Visualizations in 4k (SVS 13086)](https://svs.gsfc.nasa.gov/13086/), 3840×2160 kare `image-072-_000150.png`. Aday listesindeki 1920×1080 duvar kâğıdının 4K aslı; aynı çerçeve için (546, 317) noktasından 2743×1543 kesit alındı (büyütme yok).
+- `public/backgrounds/ion-ikili-karadelik-desktop.webp` (2743×1543, WebP q90, ~74 KB), `public/backgrounds/ion-ikili-karadelik-mobile.webp` (ortada 868×1543 dikey kesit, ~40 KB).
 
-| Dosya | Kaynak | Lisans |
+| Dosya | Kaynak / kredi | Lisans |
 |---|---|---|
-| `ion-yorunge-desktop.webp`, `ion-yorunge-mobile.webp` | Kullanıcı tarafından sağlandı. Orijinal dosya adı `wallpapersden.com_k-planet-earth_3840x2160.jpg`; bir duvar kâğıdı sitesinden (wallpapersden.com) indirilmiş. Sanatçısı bilinmiyor. | **Belirsiz.** Duvar kâğıdı siteleri genellikle kullanım izni vermez. Canlıya almadan önce kaynağı bulunup izin doğrulanmalı ya da lisansı açık bir görselle değiştirilmeli. |
+| `ion-ikili-karadelik-desktop.webp`, `ion-ikili-karadelik-mobile.webp` | NASA's Goddard Space Flight Center/Scott Noble; simulation data, d'Ascoli et al. 2018 | NASA içeriği ABD'de genelde telif kapsamında değildir ([NASA görsel ve medya kullanım kuralları](https://www.nasa.gov/nasa-brand-center/images-and-media/)); NASA logosu kullanılmaz ve NASA'nın onayı ima edilmez. Kredi satırı yazılması önerilir. |
 
-## Animasyon (sahne `components/sceneEarth.ts`)
-Gezegen görselde hafif elips: kenardan 183 noktaya oturtuldu (ortalama sapma ~2,4 px): merkez (2570.8, 1331.6) px, yarı eksenler 945.2 / 911.8 px, büyük eksen 20.3° eğik. Güneş yönü, gündüz/gece sınırı görseldekiyle örtüşecek biçimde ölçüldü.
-- **Bulutlar akar (akış katmanı):** gündüz tarafında görselin kendi bulutları gezegenin dönüşüyle yavaşça kayar (kenara ve gece tarafına dokunulmaz).
-- **Işık:** gece tarafında titreşen şehir ışıkları (kenarda yumuşakça söner) ve ION mavisi düğümler, bulut içi şimşekler, aydınlık kenarda doğan güneşin ışın patlaması, eğik yörüngelerde dönen beş uydu ışığı (gezegenin arkasına geçince gizlenir; yörünge çizgisi, iz ya da halka yok), yıldız parıltısı, ay ışıltısı, kayan yıldız.
-- Kuzey ışıkları, mavi atmosfer aurası, veri yayları, yörünge çizgileri, uydu izleri ve sinyal halkaları kullanıcı isteğiyle kaldırıldı.
-- Logonun arkasında hafif karartma (aydınlık bulutların önünde okunurluk).
+## Animasyon (sahne `components/sceneBinary.ts`)
+Geometri görselden ölçüldü: disk merkezi (1371, 771) px, eğik disk elips (eksen oranı ~0,41, büyük eksen yatay); küçük disklerin merkezi (1265, 660) ve (1460, 815) px, karanlık delikler ~50-55 px.
+- **Gaz diski döner (akış katmanı):** ortak disk kendi eğik düzleminde Kepler hızlarıyla, saat yönünün tersine döner (sarmal kollar geride kalır); iki küçük disk kendi merkezleri çevresinde daha hızlı girdap yapar. Deliklerin içi ve kenar çizgileri yerinde kalır.
+- **Işık:** küçük disklerde sırayla atan nabız, diskte dolaşan parlak bölgeler, boş uzayda sönük yıldızlar, seyrek kayan yıldız.
 
 ## Ortak yapı (ION WAF ve ION ONE ile aynı yöntem)
 Dört seçenek, waf.ion.net.tr ve one.ion.net.tr örnek alınarak aynı kalite ve dille yeniden düzenlendi: logonun arkasında ortalanmış, fotoğraf gerçekliğinde tek bir uzay sahnesi; üstünde ızgara, HUD ya da arayüz öğesi yok; hareketi görselin KENDİ malzemesi yapar (WAF'ta kara deliğin diski akar, ONE'da galaksinin kolları döner).
@@ -32,6 +30,26 @@ Dört seçenek, waf.ion.net.tr ve one.ion.net.tr örnek alınarak aynı kalite v
 
 ## Önceki seçenek tasarımları
 Dosyalar duruyor; dönmek için `components/HeroSection.tsx` içindeki bileşeni değiştirmek yeterli.
+
+## Yörüngeden Gezegen — `sceneEarth.ts`
+
+Elimizdeki görseller arasından WAF/ONE diline en uyan dördü seçildi; 2. seçenek yörüngeden gezegen.
+
+### Görsel
+Kullanıcının yüklediği gezegen görseli: sol üstten aydınlanan, gece tarafı sağ altta kalan büyük bir gezegen ve solda küçük bir ay (3840×2160).
+- `public/backgrounds/ion-yorunge-desktop.webp` (3840×2160), `public/backgrounds/ion-yorunge-mobile.webp` (logo ekseninde 1215×2160 dikey kesit, 1080×1920).
+- Orijinal JPG siteye dahil değil: `Web/ARKAPLAN-GORSELLER/secenek2-gezegen-orijinal.jpg`.
+
+| Dosya | Kaynak | Lisans |
+|---|---|---|
+| `ion-yorunge-desktop.webp`, `ion-yorunge-mobile.webp` | Kullanıcı tarafından sağlandı. Orijinal dosya adı `wallpapersden.com_k-planet-earth_3840x2160.jpg`; bir duvar kâğıdı sitesinden (wallpapersden.com) indirilmiş. Sanatçısı bilinmiyor. | **Belirsiz.** Duvar kâğıdı siteleri genellikle kullanım izni vermez. Canlıya almadan önce kaynağı bulunup izin doğrulanmalı ya da lisansı açık bir görselle değiştirilmeli. |
+
+### Animasyon (sahne `components/sceneEarth.ts`)
+Gezegen görselde hafif elips: kenardan 183 noktaya oturtuldu (ortalama sapma ~2,4 px): merkez (2570.8, 1331.6) px, yarı eksenler 945.2 / 911.8 px, büyük eksen 20.3° eğik. Güneş yönü, gündüz/gece sınırı görseldekiyle örtüşecek biçimde ölçüldü.
+- **Bulutlar akar (akış katmanı):** gündüz tarafında görselin kendi bulutları gezegenin dönüşüyle yavaşça kayar (kenara ve gece tarafına dokunulmaz).
+- **Işık:** gece tarafında titreşen şehir ışıkları (kenarda yumuşakça söner) ve ION mavisi düğümler, bulut içi şimşekler, aydınlık kenarda doğan güneşin ışın patlaması, eğik yörüngelerde dönen beş uydu ışığı (gezegenin arkasına geçince gizlenir; yörünge çizgisi, iz ya da halka yok), yıldız parıltısı, ay ışıltısı, kayan yıldız.
+- Kuzey ışıkları, mavi atmosfer aurası, veri yayları, yörünge çizgileri, uydu izleri ve sinyal halkaları kullanıcı isteğiyle kaldırıldı.
+- Logonun arkasında hafif karartma (aydınlık bulutların önünde okunurluk).
 
 ## Yörüngeden Gezegen, önceki sürüm (yalnızca ışık katmanı) — `EarthWatchBackground.tsx`
 
