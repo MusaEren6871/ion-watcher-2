@@ -9,7 +9,10 @@
  *    · uydu yörüngede: 10° eğik, 1050 px yarıçaplı, ekrana göre ~70° eğik yörüngede 80 sn'de bir tur atar;
  *      önden geçerken gezegenin önünde, arkadan geçerken gezegenin arkasında kalır, yakındayken biraz büyür.
  *      Sayfa açıldığında görseldeki yerinde başlar; asıl yeri gece tarafının rengiyle örtülür.
- *  - ışık (çok hafif): atmosfer kenarının yavaş nefes alması, yıldız parıltısı, seyrek kayan yıldız
+ *  - ışık (çok hafif): atmosfer kenarının yavaş nefes alması, görseldeki yıldızların parıltısı, seyrek kayan yıldız
+ *  - uzay yıldızları: gökyüzünün karanlık yerlerine ekran pikseli ölçeğinde keskin, farklı hızlarda parlayıp
+ *    sönen ince yıldızlar ve birkaç parlak yıldızda küçük dört kollu ışıltı (gezegenin, atmosferin ve
+ *    uydunun önüne geçmez)
  */
 
 import { PM_PRELUDE } from "@/components/photoMotion";
@@ -44,6 +47,25 @@ vec3 base(vec2 p){
   return imgS(p);
 }
 
+vec2 moonAt(float ph){
+  vec2 e = vec2(ORB*cos(ph), ORB*sin(ph)*COSI);
+  return PC + vec2(e.x*cos(TH) - e.y*sin(TH), e.x*sin(TH) + e.y*cos(TH));
+}
+
+// Uzay yıldızları: görselin yıldızlarının arasına ince, ekran pikseli ölçeğinde keskin yıldızlar.
+// Asıl görsel pikseli ızgarasında üretilir (her ekranda aynı yerde); parlaklık dağılımı dik (çoğu sönük).
+float starsAt(vec2 px, float t, float cs, float dens, float k){
+  vec2 id = floor(px/cs);
+  float h = h21(id + k);
+  if (h > dens) return 0.;
+  vec2 sp = (id + .25 + .5*vec2(h21(id + k + 3.1), h21(id + k + 7.3)))*cs;
+  float dd = length(px - sp)*uK;            // ekran pikseli
+  float b = pow(h21(id + k + 11.9), 3.);     // çoğu sönük, azı parlak
+  float rate = .4 + 1.8*h21(id + k + 5.5);
+  float tw = .35 + .65*pow(.5 + .5*sin(t*rate + 6.283*h21(id + k + 9.1)), 2.);
+  return (exp(-dd*dd/.55)*(.25 + .75*b) + exp(-dd*dd/4.)*.12*b)*tw;
+}
+
 vec4 flow(vec2 px, float t){
   float r = length(px - PC)/PR;
   vec3 col = vec3(0.);
@@ -61,8 +83,7 @@ vec4 flow(vec2 px, float t){
   if (l0 < MR + 6.) { col = base(px); a = 1.; }
   // yörüngedeki uydu
   float ph = PHI0 + 6.2832*(t - 6.)/PER;
-  vec2 e = vec2(ORB*cos(ph), ORB*sin(ph)*COSI);
-  vec2 M = PC + vec2(e.x*cos(TH) - e.y*sin(TH), e.x*sin(TH) + e.y*cos(TH));
+  vec2 M = moonAt(ph);
   float sc = 1. + .12*(sin(ph) - sin(PHI0));
   float lm = length(px - M);
   float inM = smoothstep(MR*sc + .8, MR*sc - .8, lm);
@@ -88,6 +109,26 @@ vec3 light(vec2 px, float t){
   vec2 cell = floor(px/8.);
   float tw = .5 + .5*sin(t*(.7 + 2.*h21(cell)) + 6.283*h21(cell + 7.7));
   fx += c*st*1.5*tw*tw*tw;
+  // uzay yıldızları (gezegenin ve atmosfer ışığının dışında, gökyüzünün karanlık yerlerinde; uydunun önüne geçmez)
+  float sky = smoothstep(1.05, 1.12, r)*(1. - smoothstep(.12, .3, lum(c)));
+  float ph = PHI0 + 6.2832*(t - 6.)/PER;
+  sky *= smoothstep(MR + 2., MR + 6., length(px - moonAt(ph))/(1. + .12*(sin(ph) - sin(PHI0))));
+  if (sky > 0.) {
+    float s1 = starsAt(px, t, 34., .30, 0.);
+    float s2 = starsAt(px, t, 90., .45, 50.);
+    // birkaç parlak yıldız: küçük, ince dört kollu ışıltı
+    vec2 id = floor(px/260.);
+    float g = 0.;
+    if (h21(id + 90.) < .22) {
+      vec2 sp = (id + .3 + .4*vec2(h21(id + 93.1), h21(id + 97.3)))*260.;
+      vec2 dv = (px - sp)*uK;
+      float tw = .45 + .55*pow(.5 + .5*sin(t*(.35 + .6*h21(id + 95.5)) + 6.283*h21(id + 99.1)), 3.);
+      float core = exp(-dot(dv, dv)/.9);
+      float arms = (exp(-dv.y*dv.y/.18)*exp(-abs(dv.x)/2.6) + exp(-dv.x*dv.x/.18)*exp(-abs(dv.y)/2.6))*.55;
+      g = (core + arms)*tw;
+    }
+    fx += vec3(.78, .88, 1.)*(s1*.75 + s2 + g)*sky;
+  }
   // kayan yıldız (yalnızca karanlık gökte)
   fx += vec3(.75, .88, 1.)*meteor(vec2(gS.x*gCa, gS.y), gCa, t, 11., .45)*step(lum(c), .08)*outside;
   return fx;
