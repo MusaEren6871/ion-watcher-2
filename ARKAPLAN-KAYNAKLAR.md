@@ -1,22 +1,23 @@
-# Arka Plan Seçeneği 2 — İkili Süper Kütleli Kara Delik (ION WAF tarzı, NASA)
+# Arka Plan Seçeneği 2 — Satürn, Arkadan Aydınlık (ION WAF / ONE tarzı, NASA)
 
 **Kaynak:** Kopya `ION-Watcher/ionwatcher-net-main/ionwatcher-net-main` projesinden alındı (orijinal değiştirilmedi).
 
-Lisansı açık kaynaklardan (NASA, ESA/Webb) toplanan adaylardan seçildi (`Web/ARKAPLAN-GORSELLER/adaylar/`, aday 3-3). Renkleri ION mavisine yakın.
+İkili kara delik tasarımı beğenilmedi; lisansı açık adaylardan (`Web/ARKAPLAN-GORSELLER/adaylar/`, aday 2-1) Satürn seçildi. Logonun tam arkasında tek, net bir konu; çevresi koyu, dıştaki E halkası mavi.
 
 ## Görsel
-NASA Goddard'ın ikili süper kütleli kara delik simülasyonu: birleşmeye 40 tur kalmış iki kara delik, çevrelerindeki küçük diskler ve ortak gaz diski, 72° eğik açıdan.
-- Kaynak: [Supermassive Black Hole Binary Simulation Visualizations in 4k (SVS 13086)](https://svs.gsfc.nasa.gov/13086/), 3840×2160 kare `image-072-_000150.png`. Aday listesindeki 1920×1080 duvar kâğıdının 4K aslı; aynı çerçeve için (546, 317) noktasından 2743×1543 kesit alındı (büyütme yok).
-- `public/backgrounds/ion-ikili-karadelik-desktop.webp` (2743×1543, WebP q90, ~74 KB), `public/backgrounds/ion-ikili-karadelik-mobile.webp` (ortada 868×1543 dikey kesit, ~40 KB).
+Cassini'nin 19 Temmuz 2013'te çektiği "The Day the Earth Smiled": güneş Satürn'ün arkasında, karanlık gezegenin ince parlak kenarı, halkalar ve dışta mavi E halkası (görselde uzakta Dünya da küçük bir nokta olarak var).
+- Kaynak: [PIA17172, NASA Photojournal](https://photojournal.jpl.nasa.gov/catalog/PIA17172) (asıl 9000×3500).
+- `public/backgrounds/ion-saturn-desktop.webp`: Satürn'ü ortalayan 6222×3500 kesit, 3840×2160, WebP q90 (~161 KB).
+- `public/backgrounds/ion-saturn-mobile.webp`: asıl görselden 1969×3500 dikey kesit, 1080×1920 (~47 KB).
 
 | Dosya | Kaynak / kredi | Lisans |
 |---|---|---|
-| `ion-ikili-karadelik-desktop.webp`, `ion-ikili-karadelik-mobile.webp` | NASA's Goddard Space Flight Center/Scott Noble; simulation data, d'Ascoli et al. 2018 | NASA içeriği ABD'de genelde telif kapsamında değildir ([NASA görsel ve medya kullanım kuralları](https://www.nasa.gov/nasa-brand-center/images-and-media/)); NASA logosu kullanılmaz ve NASA'nın onayı ima edilmez. Kredi satırı yazılması önerilir. |
+| `ion-saturn-desktop.webp`, `ion-saturn-mobile.webp` | NASA/JPL-Caltech/Space Science Institute | NASA içeriği ABD'de genelde telif kapsamında değildir ([NASA görsel ve medya kullanım kuralları](https://www.nasa.gov/nasa-brand-center/images-and-media/)); NASA logosu kullanılmaz ve NASA'nın onayı ima edilmez. Kredi satırı yazılması önerilir. |
 
-## Animasyon (sahne `components/sceneBinary.ts`)
-Geometri görselden ölçüldü: disk merkezi (1371, 771) px, eğik disk elips (eksen oranı ~0,41, büyük eksen yatay); küçük disklerin merkezi (1265, 660) ve (1460, 815) px, karanlık delikler ~50-55 px.
-- **Gaz diski döner (akış katmanı):** ortak disk kendi eğik düzleminde Kepler hızlarıyla, saat yönünün tersine döner (sarmal kollar geride kalır); iki küçük disk kendi merkezleri çevresinde daha hızlı girdap yapar. Deliklerin içi ve kenar çizgileri yerinde kalır.
-- **Işık:** küçük disklerde sırayla atan nabız, diskte dolaşan parlak bölgeler, boş uzayda sönük yıldızlar, seyrek kayan yıldız.
+## Animasyon (sahne `components/sceneSaturn.ts`)
+Ölçüler 3840×2160 ölçeğinde: gezegen elipsi merkez (1918.5, 1171.8) px, yarı eksenler 519.8 / 468.1 px (parlak kenardan 98 noktaya oturtuldu, ortalama sapma ~1 px); halka düzlemi aynı merkezde, eksen oranı ~0,32; ana halkalar ~600-1230 px, E halkası ~2300 px'e kadar.
+- **Halkalar döner (akış katmanı):** halkalar ve E halkası kendi düzleminde Kepler hızlarıyla döner (içeride hızlı). Gezegene ve yıldızlara dokunulmaz.
+- **Işık:** gezegenin ince parlak kenarında yavaş nabız, halkalar boyunca dolaşan ışık, E halkasının nefes alması, yıldızların (ve uzak Dünya noktasının) parıltısı, seyrek kayan yıldız.
 
 ## Ortak yapı (ION WAF ve ION ONE ile aynı yöntem)
 Dört seçenek, waf.ion.net.tr ve one.ion.net.tr örnek alınarak aynı kalite ve dille yeniden düzenlendi: logonun arkasında ortalanmış, fotoğraf gerçekliğinde tek bir uzay sahnesi; üstünde ızgara, HUD ya da arayüz öğesi yok; hareketi görselin KENDİ malzemesi yapar (WAF'ta kara deliğin diski akar, ONE'da galaksinin kolları döner).
@@ -30,6 +31,24 @@ Dört seçenek, waf.ion.net.tr ve one.ion.net.tr örnek alınarak aynı kalite v
 
 ## Önceki seçenek tasarımları
 Dosyalar duruyor; dönmek için `components/HeroSection.tsx` içindeki bileşeni değiştirmek yeterli.
+
+## İkili Süper Kütleli Kara Delik — `sceneBinary.ts`
+
+Lisansı açık kaynaklardan (NASA, ESA/Webb) toplanan adaylardan seçildi (`Web/ARKAPLAN-GORSELLER/adaylar/`, aday 3-3). Renkleri ION mavisine yakın.
+
+### Görsel
+NASA Goddard'ın ikili süper kütleli kara delik simülasyonu: birleşmeye 40 tur kalmış iki kara delik, çevrelerindeki küçük diskler ve ortak gaz diski, 72° eğik açıdan.
+- Kaynak: [Supermassive Black Hole Binary Simulation Visualizations in 4k (SVS 13086)](https://svs.gsfc.nasa.gov/13086/), 3840×2160 kare `image-072-_000150.png`. Aday listesindeki 1920×1080 duvar kâğıdının 4K aslı; aynı çerçeve için (546, 317) noktasından 2743×1543 kesit alındı (büyütme yok).
+- `public/backgrounds/ion-ikili-karadelik-desktop.webp` (2743×1543, WebP q90, ~74 KB), `public/backgrounds/ion-ikili-karadelik-mobile.webp` (ortada 868×1543 dikey kesit, ~40 KB).
+
+| Dosya | Kaynak / kredi | Lisans |
+|---|---|---|
+| `ion-ikili-karadelik-desktop.webp`, `ion-ikili-karadelik-mobile.webp` | NASA's Goddard Space Flight Center/Scott Noble; simulation data, d'Ascoli et al. 2018 | NASA içeriği ABD'de genelde telif kapsamında değildir ([NASA görsel ve medya kullanım kuralları](https://www.nasa.gov/nasa-brand-center/images-and-media/)); NASA logosu kullanılmaz ve NASA'nın onayı ima edilmez. Kredi satırı yazılması önerilir. |
+
+### Animasyon (sahne `components/sceneBinary.ts`)
+Geometri görselden ölçüldü: disk merkezi (1371, 771) px, eğik disk elips (eksen oranı ~0,41, büyük eksen yatay); küçük disklerin merkezi (1265, 660) ve (1460, 815) px, karanlık delikler ~50-55 px.
+- **Gaz diski döner (akış katmanı):** ortak disk kendi eğik düzleminde Kepler hızlarıyla, saat yönünün tersine döner (sarmal kollar geride kalır); iki küçük disk kendi merkezleri çevresinde daha hızlı girdap yapar. Deliklerin içi ve kenar çizgileri yerinde kalır.
+- **Işık:** küçük disklerde sırayla atan nabız, diskte dolaşan parlak bölgeler, boş uzayda sönük yıldızlar, seyrek kayan yıldız.
 
 ## Yörüngeden Gezegen — `sceneEarth.ts`
 
