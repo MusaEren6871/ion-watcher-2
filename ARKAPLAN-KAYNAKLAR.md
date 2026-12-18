@@ -1,23 +1,23 @@
-# Arka Plan Seçeneği 2 — Sombrero Galaksisi (Hubble, tam net)
+# Arka Plan Seçeneği 2 — Okyanus Gezegeni (ION mavisi, 4K)
 
 **Kaynak:** Kopya `ION-Watcher/ionwatcher-net-main/ionwatcher-net-main` projesinden alındı (orijinal değiştirilmedi).
 
-Satürn tasarımı da beğenilmedi; farklı bir görsel istendi. Çözünürlüğü çok yüksek, konusu tam ortada ve siyah fonda olan Hubble'ın Sombrero Galaksisi seçildi. (Webb'in geniş açılı Jüpiter görseli de denendi; gezegen görselin sağ kenarına yaslı olduğu için ortalanamadı.)
+Sombrero beğenilmedi ("illa NASA'dan almaya gerek yok; renk temasına uysun, görüntü kalitesi yüksek olsun"). Unsplash'te mavi temalı, 4K adaylar tarandı; konusu tam ortada olan bu mavi gezegen seçildi. (Yedek aday: koyu lacivert soyut küre, [iY5PkjEra88](https://unsplash.com/photos/iY5PkjEra88), 3840×2160.)
 
 ## Görsel
-Sombrero Galaksisi, M104: kenardan görülen galaksi; parlak çekirdek ve hale, önünden geçen koyu toz şeridi.
-- Kaynak: [opo0328a, ESA/Hubble](https://esahubble.org/images/opo0328a/) (asıl 11472×6429, 2003).
-- `public/backgrounds/ion-sombrero-desktop.webp`: çekirdeği ortalayan 11429×6429 (16:9) kesit, 3840×2160, WebP q84 (~709 KB).
-- `public/backgrounds/ion-sombrero-mobile.webp`: çekirdek ortada 3616×6429 dikey kesit, 1080×1920, WebP q88 (~274 KB).
+"Ocean world": mavi bir okyanus gezegeni tam ortada, yanında küçük bir uydu; arkada koyu lacivert, yıldızlı gök (3B render).
+- Kaynak: [Javier Miranda / Unsplash](https://unsplash.com/photos/vJdHsE83T0c) (3840×2160).
+- `public/backgrounds/ion-okyanus-desktop.webp`: görselin tamamı, 3840×2160, WebP q90 (~443 KB).
+- `public/backgrounds/ion-okyanus-mobile.webp`: gezegen ortada 1215×2160 dikey kesit (x 1334'ten), 1080×1920, WebP q90 (~152 KB).
 
 | Dosya | Kaynak / kredi | Lisans |
 |---|---|---|
-| `ion-sombrero-desktop.webp`, `ion-sombrero-mobile.webp` | NASA and The Hubble Heritage Team (STScI/AURA) | CC BY 4.0 (ESA/Hubble görselleri) ve NASA kullanım kuralları: ücretsiz, ticari kullanım serbest; kredi satırı görünür biçimde yazılmalı. NASA logosu kullanılmaz, onay ima edilmez. |
+| `ion-okyanus-desktop.webp`, `ion-okyanus-mobile.webp` | Javier Miranda (@nuvaproductions), Unsplash | [Unsplash Lisansı](https://unsplash.com/license): ücretsiz, ticari kullanım serbest, kredi zorunlu değil (verilmesi önerilir). Görsel olduğu gibi ayrı bir stok/duvar kâğıdı ürünü olarak satılamaz. |
 
-## Animasyon (sahne `components/sceneSombrero.ts`)
-Ölçüler 3840×2160 ölçeğinde: çekirdek (1914, 1070) px; disk ~6-7° sağa aşağı eğik.
-- **Net:** akış katmanı kullanılmaz; toz şeridindeki ince ayrıntı akıtılınca yumuşuyordu. Görsel her yerde tarayıcının çizdiği tam çözünürlükte.
-- **Işık (çok hafif, yalnızca görselin kendi ışığından):** çekirdeğin ve halenin yavaş nefes alması, yıldızların parıltısı, seyrek kayan yıldız. Dolaşan ışık, halka ya da dalga yok.
+## Animasyon (sahne `components/sceneOcean.ts`)
+Ölçüler 3840×2160 ölçeğinde: gezegen merkezi (1941.6, 1041.3) px, yarıçap 687.3 px (aydınlık kenardan 86 noktaya oturtuldu, ortalama sapma <1 px); uydu ~(2331, 1399) px.
+- **Net:** akış katmanı kullanılmaz; görsel her yerde tarayıcının çizdiği tam çözünürlükte.
+- **Işık (çok hafif, yalnızca görselin kendi ışığından):** atmosfer kenarının yavaş nefes alması, yıldızların parıltısı, seyrek kayan yıldız. Dolaşan ışık, halka ya da dalga yok.
 
 ## Ortak yapı (ION WAF ve ION ONE ile aynı yöntem)
 Dört seçenek, waf.ion.net.tr ve one.ion.net.tr örnek alınarak aynı kalite ve dille yeniden düzenlendi: logonun arkasında ortalanmış, fotoğraf gerçekliğinde tek bir uzay sahnesi; üstünde ızgara, HUD ya da arayüz öğesi yok; hareketi görselin KENDİ malzemesi yapar (WAF'ta kara deliğin diski akar, ONE'da galaksinin kolları döner).
@@ -31,6 +31,25 @@ Dört seçenek, waf.ion.net.tr ve one.ion.net.tr örnek alınarak aynı kalite v
 
 ## Önceki seçenek tasarımları
 Dosyalar duruyor; dönmek için `components/HeroSection.tsx` içindeki bileşeni değiştirmek yeterli.
+
+## Sombrero Galaksisi — `sceneSombrero.ts`
+
+Satürn tasarımı da beğenilmedi; farklı bir görsel istendi. Çözünürlüğü çok yüksek, konusu tam ortada ve siyah fonda olan Hubble'ın Sombrero Galaksisi seçildi. (Webb'in geniş açılı Jüpiter görseli de denendi; gezegen görselin sağ kenarına yaslı olduğu için ortalanamadı.)
+
+### Görsel
+Sombrero Galaksisi, M104: kenardan görülen galaksi; parlak çekirdek ve hale, önünden geçen koyu toz şeridi.
+- Kaynak: [opo0328a, ESA/Hubble](https://esahubble.org/images/opo0328a/) (asıl 11472×6429, 2003).
+- `public/backgrounds/ion-sombrero-desktop.webp`: çekirdeği ortalayan 11429×6429 (16:9) kesit, 3840×2160, WebP q84 (~709 KB).
+- `public/backgrounds/ion-sombrero-mobile.webp`: çekirdek ortada 3616×6429 dikey kesit, 1080×1920, WebP q88 (~274 KB).
+
+| Dosya | Kaynak / kredi | Lisans |
+|---|---|---|
+| `ion-sombrero-desktop.webp`, `ion-sombrero-mobile.webp` | NASA and The Hubble Heritage Team (STScI/AURA) | CC BY 4.0 (ESA/Hubble görselleri) ve NASA kullanım kuralları: ücretsiz, ticari kullanım serbest; kredi satırı görünür biçimde yazılmalı. NASA logosu kullanılmaz, onay ima edilmez. |
+
+### Animasyon (sahne `components/sceneSombrero.ts`)
+Ölçüler 3840×2160 ölçeğinde: çekirdek (1914, 1070) px; disk ~6-7° sağa aşağı eğik.
+- **Net:** akış katmanı kullanılmaz; toz şeridindeki ince ayrıntı akıtılınca yumuşuyordu. Görsel her yerde tarayıcının çizdiği tam çözünürlükte.
+- **Işık (çok hafif, yalnızca görselin kendi ışığından):** çekirdeğin ve halenin yavaş nefes alması, yıldızların parıltısı, seyrek kayan yıldız. Dolaşan ışık, halka ya da dalga yok.
 
 ## Satürn, Arkadan Aydınlık — `sceneSaturn.ts`
 

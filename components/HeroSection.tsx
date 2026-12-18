@@ -20,7 +20,7 @@ import {
 
 // Projendeki mevcut arka plan ve ışık efekt bileşenleri
 import PhotoMotionBackground from "@/components/PhotoMotionBackground";
-import { SCENE } from "@/components/sceneSombrero";
+import { SCENE } from "@/components/sceneOcean";
 import ProductShowcase from "@/components/ProductShowcase";
 import ThreatPipeline from "@/components/ThreatPipeline";
 // Yeni eklediğimiz 3D Küre bileşeni
