@@ -11,7 +11,7 @@
  *      Sayfa açıldığında görseldeki yerinde başlar; asıl yeri gece tarafının rengiyle örtülür.
  *  - ışık (çok hafif): atmosfer kenarının yavaş nefes alması, görseldeki yıldızların parıltısı, seyrek kayan yıldız
  *  - uzay yıldızları: gökyüzünün karanlık yerlerine ekran pikseli ölçeğinde keskin, farklı hızlarda parlayıp
- *    sönen ince yıldızlar ve birkaç parlak yıldızda küçük dört kollu ışıltı (gezegenin, atmosferin ve
+ *    sönen (yanıp sönen) ince yıldızlar ve birkaç parlak yıldızda küçük dört kollu ışıltı (gezegenin, atmosferin ve
  *    uydunun önüne geçmez)
  */
 
@@ -61,8 +61,9 @@ float starsAt(vec2 px, float t, float cs, float dens, float k){
   vec2 sp = (id + .25 + .5*vec2(h21(id + k + 3.1), h21(id + k + 7.3)))*cs;
   float dd = length(px - sp)*uK;            // ekran pikseli
   float b = pow(h21(id + k + 11.9), 3.);     // çoğu sönük, azı parlak
-  float rate = .4 + 1.8*h21(id + k + 5.5);
-  float tw = .35 + .65*pow(.5 + .5*sin(t*rate + 6.283*h21(id + k + 9.1)), 2.);
+  // yanıp sönme: her yıldız kendi hızında tamamen kararıp yeniden parlar
+  float rate = .7 + 2.3*h21(id + k + 5.5);
+  float tw = smoothstep(.25, .95, .5 + .5*sin(t*rate + 6.283*h21(id + k + 9.1)));
   return (exp(-dd*dd/.55)*(.25 + .75*b) + exp(-dd*dd/4.)*.12*b)*tw;
 }
 
@@ -107,8 +108,8 @@ vec3 light(vec2 px, float t){
   float outside = smoothstep(1.02, 1.06, r);
   float st = starMask(px, .04, .2)*outside;
   vec2 cell = floor(px/8.);
-  float tw = .5 + .5*sin(t*(.7 + 2.*h21(cell)) + 6.283*h21(cell + 7.7));
-  fx += c*st*1.5*tw*tw*tw;
+  float tw = smoothstep(.2, 1., .5 + .5*sin(t*(.8 + 2.4*h21(cell)) + 6.283*h21(cell + 7.7)));
+  fx += c*st*2.6*tw;
   // uzay yıldızları (gezegenin ve atmosfer ışığının dışında, gökyüzünün karanlık yerlerinde; uydunun önüne geçmez)
   float sky = smoothstep(1.05, 1.12, r)*(1. - smoothstep(.12, .3, lum(c)));
   float ph = PHI0 + 6.2832*(t - 6.)/PER;
@@ -122,12 +123,12 @@ vec3 light(vec2 px, float t){
     if (h21(id + 90.) < .22) {
       vec2 sp = (id + .3 + .4*vec2(h21(id + 93.1), h21(id + 97.3)))*260.;
       vec2 dv = (px - sp)*uK;
-      float tw = .45 + .55*pow(.5 + .5*sin(t*(.35 + .6*h21(id + 95.5)) + 6.283*h21(id + 99.1)), 3.);
+      float tw = smoothstep(.15, .95, .5 + .5*sin(t*(.6 + 1.2*h21(id + 95.5)) + 6.283*h21(id + 99.1)));
       float core = exp(-dot(dv, dv)/.9);
       float arms = (exp(-dv.y*dv.y/.18)*exp(-abs(dv.x)/2.6) + exp(-dv.x*dv.x/.18)*exp(-abs(dv.y)/2.6))*.55;
       g = (core + arms)*tw;
     }
-    fx += vec3(.78, .88, 1.)*(s1*.75 + s2 + g)*sky;
+    fx += vec3(.78, .88, 1.)*(s1*.9 + s2*1.2 + g*1.2)*sky;
   }
   // kayan yıldız (yalnızca karanlık gökte)
   fx += vec3(.75, .88, 1.)*meteor(vec2(gS.x*gCa, gS.y), gCa, t, 11., .45)*step(lum(c), .08)*outside;
