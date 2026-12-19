@@ -113,15 +113,19 @@ vec3 light(vec2 px, float t){
   // uzay yıldızları (gezegenin ve atmosfer ışığının dışında, gökyüzünün karanlık yerlerinde; uydunun önüne geçmez)
   float sky = smoothstep(1.05, 1.12, r)*(1. - smoothstep(.12, .3, lum(c)));
   float ph = PHI0 + 6.2832*(t - 6.)/PER;
-  sky *= smoothstep(MR + 2., MR + 6., length(px - moonAt(ph))/(1. + .12*(sin(ph) - sin(PHI0))));
+  vec2 M = moonAt(ph);
+  float mR = MR*(1. + .12*(sin(ph) - sin(PHI0)));
+  bool moonVis = sin(ph) >= 0. || r > 1.;  // akış katmanıyla aynı görünürlük
+  sky *= smoothstep(mR + 2., mR + 6., length(px - M));
   if (sky > 0.) {
     float s1 = starsAt(px, t, 34., .30, 0.);
     float s2 = starsAt(px, t, 90., .45, 50.);
     // birkaç parlak yıldız: küçük, ince dört kollu ışıltı
     vec2 id = floor(px/260.);
     float g = 0.;
-    if (h21(id + 90.) < .22) {
-      vec2 sp = (id + .3 + .4*vec2(h21(id + 93.1), h21(id + 97.3)))*260.;
+    vec2 sp = (id + .3 + .4*vec2(h21(id + 93.1), h21(id + 97.3)))*260.;
+    // merkezi uyduya yakın ışıltı hiç çizilmez (kolları uydunun üstüne taşmasın)
+    if (h21(id + 90.) < .22 && (!moonVis || length(sp - M) > mR + 14./uK)) {
       vec2 dv = (px - sp)*uK;
       float tw = smoothstep(.15, .95, .5 + .5*sin(t*(.6 + 1.2*h21(id + 95.5)) + 6.283*h21(id + 99.1)));
       float core = exp(-dot(dv, dv)/.9);
@@ -132,6 +136,8 @@ vec3 light(vec2 px, float t){
   }
   // kayan yıldız (yalnızca karanlık gökte)
   fx += vec3(.75, .88, 1.)*meteor(vec2(gS.x*gCa, gS.y), gCa, t, 11., .45)*step(lum(c), .08)*outside;
+  // uydu görünürken önündeki hiçbir ışık (yıldız, kayan yıldız, kenar ışığı) üstüne binmez
+  if (moonVis) fx *= smoothstep(mR + .5, mR + 2.5/uK + .5, length(px - M));
   return fx;
 }
 `;
