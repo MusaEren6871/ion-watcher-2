@@ -151,5 +151,7 @@ export const SCENE: Scene = {
   cropDesktop: [0, 0, 3840, 2160],
   cropMobile: [1334, 0, 1215, 2160],
   frag: FRAG,
+  // çok geniş ve kareye yakın ekranlarda gezegenin aydınlık üst kenarı görünsün
+  focus: [0.5, 0.28],
   logoDim: "radial-gradient(ellipse 18% 28% at 50% 48%, rgba(2,4,12,0.34) 0%, rgba(2,4,12,0.14) 60%, transparent 100%)",
 };

@@ -22,6 +22,8 @@ export type Scene = {
   cropDesktop: readonly [number, number, number, number];
   cropMobile: readonly [number, number, number, number];
   frag: string;
+  /** kesilen yönde görselin hangi noktası korunur (0..1, object-position); varsayılan orta */
+  focus?: readonly [number, number];
   /** logonun arkasında okunurluk için hafif karartma (CSS background) */
   logoDim?: string;
   /** kaydırınca en fazla karartma */
@@ -34,6 +36,7 @@ function PhotoMotionBackground({ scene }: { scene: Scene }) {
   const imgRef = useRef<HTMLImageElement>(null);
   const dimRef = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState(false);
+  const [fx, fy] = scene.focus ?? [0.5, 0.5];
 
   useEffect(() => {
     const flowCv = flowRef.current;
@@ -67,7 +70,8 @@ function PhotoMotionBackground({ scene }: { scene: Scene }) {
 
     const start = () => {
       if (disposed || !img.naturalWidth) return;
-      const crop = img.naturalWidth < img.naturalHeight ? scene.cropMobile : scene.cropDesktop;
+      // <picture> yön değişince (ekran çevirme, pencere boyutu) öbür kesite geçer; ölçüler o an yüklü görselden okunur
+      const currentCrop = () => (img.naturalWidth < img.naturalHeight ? scene.cropMobile : scene.cropDesktop);
       const work = document.createElement("canvas");
 
       const makeLayer = (cv: HTMLCanvasElement, mode: number) => {
@@ -107,13 +111,8 @@ function PhotoMotionBackground({ scene }: { scene: Scene }) {
         const uTex = gl.getUniformLocation(prog, "uTex");
         const uTime = gl.getUniformLocation(prog, "uTime");
         const uK = gl.getUniformLocation(prog, "uK");
-        gl.uniform4f(
-          gl.getUniformLocation(prog, "uCrop"),
-          crop[0] / scene.imgW,
-          crop[1] / scene.imgH,
-          crop[2] / scene.imgW,
-          crop[3] / scene.imgH,
-        );
+        const uCrop = gl.getUniformLocation(prog, "uCrop");
+        gl.uniform2f(gl.getUniformLocation(prog, "uPos"), fx, fy);
         gl.uniform2f(gl.getUniformLocation(prog, "uImgSize"), scene.imgW, scene.imgH);
         gl.uniform1f(gl.getUniformLocation(prog, "uMode"), mode);
         gl.uniform1i(gl.getUniformLocation(prog, "uImg"), 0);
@@ -128,14 +127,16 @@ function PhotoMotionBackground({ scene }: { scene: Scene }) {
         // Doku ekranda kaplayacağı boyuta tarayıcının kaliteli küçültmesiyle indirilir
         // (mipmap olmadan büyük oranlı küçültme ayrıntıyı kırpar).
         let texW = 0;
+        let texSrc = "";
         const upload = () => {
           const iw = img.naturalWidth;
           const ih = img.naturalHeight;
           const k = Math.min(1, Math.max(cv.width / iw, cv.height / ih) * 1.15);
           const w = Math.round(iw * k);
           const h = Math.round(ih * k);
-          if (Math.abs(w - texW) < 32 && texW) return;
+          if (texSrc === img.currentSrc && Math.abs(w - texW) < 32) return;
           texW = w;
+          texSrc = img.currentSrc;
           if (k >= 0.999) {
             gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
           } else {
@@ -154,7 +155,9 @@ function PhotoMotionBackground({ scene }: { scene: Scene }) {
             cv.width = w;
             cv.height = h;
           }
+          const crop = currentCrop();
           gl.viewport(0, 0, w, h);
+          gl.uniform4f(uCrop, crop[0] / scene.imgW, crop[1] / scene.imgH, crop[2] / scene.imgW, crop[3] / scene.imgH);
           gl.uniform2f(uRes, w, h);
           gl.uniform1f(uK, Math.max(w / crop[2], h / crop[3]));
           upload();
@@ -194,26 +197,31 @@ function PhotoMotionBackground({ scene }: { scene: Scene }) {
       let acc = 0;
       let frames = 0;
       let first = true;
+      let warmUntil = 0;
       const frame = (now: number) => {
         raf = requestAnimationFrame(frame);
         const since = now - lastDraw;
-        if (since < frameMs - 2) return;
+        // yüksek tazelemeli ekranlarda (120/144 Hz) her ikinci kare çizilir; eşik ekran karesine göre gevşek
+        if (since < frameMs - 7) return;
         lastDraw = now;
         const t = (now - t0) / 1000;
         flowL.draw(t);
         lightL.draw(t);
         if (first) {
           first = false;
+          warmUntil = now + 2500;
           setLive(true);
           return;
         }
-        // kare hızı tutmuyorsa önce efekt çözünürlüğü, en sonda kare hızı düşer (görsel etkilenmez)
+        // açılıştaki takılmalar (yükleme, derleme) ölçülmez: çözünürlük boşuna düşüp görüntü yumuşamasın
+        if (now < warmUntil) return;
+        // kare hızı gerçekten tutmuyorsa (~38 fps altı) önce efekt çözünürlüğü, en sonda kare hızı düşer
         if (since < 100) {
           acc += since;
           frames++;
         }
         if (acc > 1500) {
-          if (acc / frames > frameMs * 1.3) {
+          if (acc / frames > Math.max(frameMs * 1.3, 26)) {
             if (scale > 0.5) {
               scale *= 0.85;
               resize();
@@ -245,12 +253,14 @@ function PhotoMotionBackground({ scene }: { scene: Scene }) {
         setLive(false);
       };
       window.addEventListener("resize", onResize, { passive: true });
+      img.addEventListener("load", resize); // öbür kesit yüklendi: kesit, doku ve ölçek birlikte yenilenir
       document.addEventListener("visibilitychange", onVisibility);
       flowCv.addEventListener("webglcontextlost", onLost);
       lightCv.addEventListener("webglcontextlost", onLost);
       cleanupGl = () => {
         clearTimeout(resizeTimer);
         window.removeEventListener("resize", onResize);
+        img.removeEventListener("load", resize);
         document.removeEventListener("visibilitychange", onVisibility);
         flowCv.removeEventListener("webglcontextlost", onLost);
         lightCv.removeEventListener("webglcontextlost", onLost);
@@ -268,7 +278,7 @@ function PhotoMotionBackground({ scene }: { scene: Scene }) {
       window.removeEventListener("scroll", onScroll);
       cleanupGl?.();
     };
-  }, [scene]);
+  }, [scene, fx, fy]);
 
   return (
     <>
@@ -283,6 +293,7 @@ function PhotoMotionBackground({ scene }: { scene: Scene }) {
           decoding="async"
           fetchPriority="high"
           className="absolute inset-0 h-full w-full object-cover"
+          style={{ objectPosition: `${fx * 100}% ${fy * 100}%` }}
         />
       </picture>
       {/* akış katmanı: hareket eden bölgede görselin kendi malzemesi */}

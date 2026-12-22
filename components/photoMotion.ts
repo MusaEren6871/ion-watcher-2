@@ -18,6 +18,7 @@ precision highp float;
 uniform sampler2D uImg;
 uniform vec2 uRes;       // tuval (px)
 uniform vec2 uTex;       // yüklenen doku (px)
+uniform vec2 uPos;        // odak (object-position)
 uniform vec4 uCrop;      // dokunun asıl görseldeki yeri (uv: x0, y0, w, h)
 uniform vec2 uImgSize;   // asıl görsel (px)
 uniform float uTime;
@@ -43,6 +44,10 @@ vec3 img(vec2 px){ return texture2D(uImg, toTuv(px)).rgb; }
 // Akış haritası: görseli v (px/sn) yönünde akıt. İki evre çapraz geçişle döner, doku uzayıp kopmaz.
 // ph: yerel evre kayması (atımı gizler), per: evre süresi (sn)
 vec3 flowImg(vec2 px, vec2 v, float t, float per, float ph){
+  // görselin kenarına doğru akış durur: dışarıdan örnek alınıp kenar çizgi çizgi sünmez
+  vec2 tu = toTuv(px);
+  vec2 e = min(tu, 1. - tu)*uImgSize*uCrop.zw;
+  v *= smoothstep(0., 140., min(e.x, e.y));
   float p1 = fract(t/per + ph);
   float p2 = fract(t/per + ph + .5);
   float w1 = 1. - abs(2.*p1 - 1.);
@@ -83,7 +88,8 @@ void main(){
   vec2 s = gl_FragCoord.xy/uRes; s.y = 1. - s.y;
   float ca = uRes.x/uRes.y, ta = uTex.x/uTex.y;
   vec2 tuv = s;
-  if (ca > ta) tuv.y = (s.y - .5)*ta/ca + .5; else tuv.x = (s.x - .5)*ca/ta + .5;
+  // object-fit: cover + object-position ile aynı eşleme
+  if (ca > ta) tuv.y = mix(uPos.y, s.y, ta/ca); else tuv.x = mix(uPos.x, s.x, ca/ta);
   vec2 px = (uCrop.xy + tuv*uCrop.zw)*uImgSize;
   gS = s; gCa = ca;
   if (uMode < .5) {

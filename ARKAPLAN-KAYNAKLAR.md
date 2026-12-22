@@ -28,8 +28,12 @@ Dört seçenek, waf.ion.net.tr ve one.ion.net.tr örnek alınarak aynı kalite v
 - **Akış katmanı** (WebGL, normal karışım, önçarpımlı alfa): yalnızca hareket eden bölgede görselin kendi malzemesini akıtır; iki evreli akış haritasıyla doku uzayıp kopmaz. Bölge dışında saydamdır.
 - **Işık katmanı** (WebGL, CSS `mix-blend-mode: screen`): yalnızca ışık ekler (yıldız parıltısı, parlamalar, ışıklar).
 - Kod: `components/PhotoMotionBackground.tsx` (ortak bileşen), `components/photoMotion.ts` (ortak shader başlangıcı), sahne `components/scene*.ts`. Dört kopyada ortak dosyalar aynıdır.
-- **Ekran oranları:** yatay ekranlar (masaüstü, ultra geniş, yatay tablet) geniş görseli, dikey ekranlar (telefon, dikey tablet) `(orientation: portrait)` ile dikey kesiti alır. Masaüstü 1440×900, ultra geniş 2560×1080, yatay tablet 1024×768, dikey tablet 820×1180 ve telefon 390×844 ekranlarında denendi.
+- **Ekran oranları:** yatay ekranlar (masaüstü, ultra geniş, yatay tablet) geniş görseli, dikey ekranlar (telefon, dikey tablet) `(orientation: portrait)` ile dikey kesiti alır. 20 boyutta denendi: 32:9 (3840×1080), 21:9 (2560×1080, 3440×1440), 4K, 1920×1080, 1366×768, 1440×900, 5:4, yarım pencere, tabletler (yatay/dikey), katlanabilir, 320–430 px telefonlar ve yatay telefon.
+- **Ekran çevirme / pencere boyutu:** yatay ve dikey görsel arasında geçilince kesit, doku ve ölçek birlikte yenilenir. (Önceden animasyon eski görselin ölçüleriyle kalıyor, hareket bozuluyordu.)
+- **Odak:** sahnedeki `focus` (object-position) ekrana sığmayan yönde hangi bölgenin korunacağını belirler; görsel ve efektler aynı eşlemeyi kullanır. Akış görselin kenarında durur (kenar sünmesi yok).
+- **Bu kopyada odak** `[0.5, 0.28]`: çok geniş (32:9) ve kareye yakın pencerelerde gezegenin aydınlık üst kenarı görünür.
 - **Performans:** 60 fps hedefli; çözünürlük en fazla 2x cihaz piksel oranı ve ~2,6 MP. Kare hızı tutmazsa önce efekt çözünürlüğü yarıya kadar iner (görsel etkilenmez), sonra 30 fps'e geçilir. Sekme gizliyken çizim durur, WebGL bağlamı kaybolursa yalnızca görsel kalır.
+- **Uyarlanabilir kalite düzeltmesi:** açılıştaki takılmalar ölçülmez (ilk 2,5 sn atlanır) ve 120/144 Hz ekranlardaki kare zamanlaması "yavaş cihaz" sayılmaz; efekt çözünürlüğü yalnızca ~38 fps altına düşülürse iner.
 - `prefers-reduced-motion` açıksa ya da WebGL yoksa yalnızca görsel gösterilir. Kaydırınca okunurluk için arka plan kararır.
 
 ## Önceki seçenek tasarımları
