@@ -47,7 +47,7 @@ export default function KvkkNoticePage() {
             <p className={paragraphClassName}>ION BİLGİ TEKNOLOJİLERİ A.Ş. (“ION”) veri sorumlusu sıfatıyla bu metni, internet sitesindeki iletişim formunu kullanan kişileri; kişisel verilerin alınma şekli, işlenme amaçları, aktarılabileceği kişiler, hukuki nedenleri, saklama süreleri ve hakları konusunda şeffaf biçimde bilgilendirmek amacıyla hazırlamıştır.</p>
             <dl className="mt-6 border-t border-white/10 text-sm sm:text-base">
               <IdentityRow label="Veri sorumlusu">ION BİLGİ TEKNOLOJİLERİ A.Ş.</IdentityRow>
-              <IdentityRow label="Adres">Ahi Evran Mahallesi Erkunt Caddesi No: 3/60, ASO Teknopark, Sincan / Ankara</IdentityRow>
+              <IdentityRow label="Adres">Ahi Evran Mahallesi Erkunt Caddesi No: 3/61, ASO Teknopark, Sincan / Ankara</IdentityRow>
               <IdentityRow label="Vergi dairesi / Vergi numarası">Şişli Vergi Dairesi / 4651458920</IdentityRow>
             </dl>
           </section>
@@ -115,7 +115,7 @@ export default function KvkkNoticePage() {
             <p className={paragraphClassName}>Haklarınızı kullanmak için kimliğinizi belirlemeye yarayan bilgiler ve talebinize ilişkin açıklamalarla birlikte aşağıdaki kanallardan ION’a başvurabilirsiniz.</p>
             <dl className="mt-6 border-t border-white/10 text-sm sm:text-base">
               <IdentityRow label="E-posta"><a href="mailto:kvkk@ion.net.tr" className="text-cyan-300 underline underline-offset-4">kvkk@ion.net.tr</a></IdentityRow>
-              <IdentityRow label="Posta / Elden teslim">Ahi Evran Mahallesi Erkunt Caddesi No: 3/60, ASO Teknopark, Sincan / Ankara</IdentityRow>
+              <IdentityRow label="Posta / Elden teslim">Ahi Evran Mahallesi Erkunt Caddesi No: 3/61, ASO Teknopark, Sincan / Ankara</IdentityRow>
             </dl>
             <p className={paragraphClassName}>Başvurular, talebin niteliğine göre en kısa sürede ve en geç otuz (30) gün içinde ücretsiz olarak yanıtlanır. İşlemin ayrıca maliyet gerektirmesi hâlinde Kişisel Verileri Koruma Kurulu tarafından belirlenen tarifedeki ücret alınabilir.</p>
           </section>
